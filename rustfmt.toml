@@ -1,0 +1,4 @@
+# Rust code format (cargo fmt). CI checks it with `cargo fmt --all --check`.
+edition = "2024"
+max_width = 130
+use_small_heuristics = "Max"

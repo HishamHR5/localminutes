@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Menu-bar app: no Dock icon. -->
+  <key>NSMicrophoneUsageDescription</key>
+  <string>LocalMinutes records your microphone during meetings. The audio stays on this Mac.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>LocalMinutes records the sound of the meeting app during meetings. The audio stays on this Mac.</string>
+</dict>
+</plist>

@@ -1,0 +1,450 @@
+<aside #list class="list" aria-label="Meeting list">
+  <div class="list__head" data-tauri-drag-region>
+    <div class="list__top">
+      <h1 class="lm-title">Meetings</h1>
+      <span class="list__count"><span class="lm-mono">{{ dir.meetings().length }}</span> meetings</span>
+    </div>
+    <label class="lm-search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8" /></svg>
+      <span class="sr-only">Filter meetings</span>
+      <input type="search" placeholder="Filter meetings" aria-label="Filter meetings" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+    </label>
+  </div>
+
+  <div class="list__body">
+    @for (day of days(); track day.date) {
+      <h2 class="lm-label day">{{ day.label }}</h2>
+      @for (m of day.meetings; track m.lm_id) {
+        <button type="button" class="lm-row" (click)="select(m)" [attr.aria-current]="m.lm_id === id() ? 'true' : null">
+          <span class="lm-row__title">{{ m.title }}</span>
+          <span class="lm-row__meta">
+            <span class="lm-mono">{{ m.start ?? '--:--' }}@if (m.duration_min !== null) { · {{ m.duration_min }} min}</span>
+            @if (pill(m); as p) {
+              <span class="lm-pill" [class]="p.kind ? 'lm-pill lm-pill--' + p.kind : 'lm-pill'">{{ p.text }}</span>
+            }
+          </span>
+        </button>
+      }
+    } @empty {
+      <div class="empty">
+        @if (filter()) {
+          <p>No meeting matches “{{ filter() }}”.</p>
+        } @else {
+          <p class="lm-heading">No meetings yet</p>
+          <p class="lm-small">Join a Teams, Zoom, WhatsApp or Google Meet call, or click <strong>Start recording</strong>. The meeting shows here after the processing.</p>
+        }
+      </div>
+    }
+    @if (dir.error(); as e) {
+      <p class="lm-alert list__msg" role="alert">{{ e }}</p>
+    }
+    @if (deleted(); as m) {
+      <p class="lm-note list__msg" role="status">
+        <span>{{ m }}</span>
+        <button type="button" class="lm-btn lm-btn--quiet lm-btn--icon note-close" (click)="deleted.set(null)" aria-label="Close the message">×</button>
+      </p>
+    }
+  </div>
+  <div class="split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the meeting list" title="Drag to change the width. Double-click for the normal width."
+    [attr.aria-valuemin]="listMin" [attr.aria-valuemax]="listMax" [attr.aria-valuenow]="listNow()" (pointerdown)="startResize($event)"
+    (pointermove)="resizeTo($event)" (pointerup)="saveListWidth()" (keydown)="onSplitKey($event)" (dblclick)="resetListWidth()"></div>
+</aside>
+
+<section class="detail" aria-label="Meeting">
+  @if (detail(); as d) {
+    <header class="head" data-tauri-drag-region>
+      @if (renaming()) {
+        <form class="rename" (submit)="$event.preventDefault(); saveTitle()" (keydown.escape)="cancelRename()">
+          <input #titleInput class="lm-input rename__input" type="text" maxlength="120" aria-label="Meeting title" autocomplete="off"
+            [value]="titleDraft()" (input)="titleDraft.set($any($event.target).value)" [disabled]="titleBusy()" />
+          <button type="submit" class="lm-btn lm-btn--main" [disabled]="!titleDraft().trim() || titleBusy()">{{ titleBusy() ? 'Saving…' : 'Save title' }}</button>
+          <button type="button" class="lm-btn" (click)="cancelRename()" [disabled]="titleBusy()">Cancel</button>
+        </form>
+        @if (titleError(); as e) {<p class="lm-alert" role="alert">{{ e }}</p>}
+      } @else {
+        <div class="head__row">
+          <h2 class="lm-display head__title" [title]="d.meeting.title">{{ d.meeting.title }}</h2>
+          <button #renameBtn type="button" class="lm-btn lm-btn--quiet lm-btn--sm" (click)="startRename()">Rename</button>
+        </div>
+      }
+      <div class="head__info">
+        @if (headMeta(d.meeting); as hm) {
+          <p class="head__meta">
+            <span>{{ hm.date }}</span>
+            @if (hm.time) {<span class="lm-mono">{{ hm.time }}</span>}
+            @if (hm.length) {<span class="lm-mono">{{ hm.length }}</span>}
+          </p>
+        }
+        @if (chips().length) {
+          <ul class="chips" aria-label="Speakers">
+            @for (s of chips(); track s.text) {
+              <li class="lm-chip" [class.lm-chip--unknown]="s.unknown" [title]="s.title">
+                {{ s.text }}@if (isMe(s.text)) {<span class="lm-faint">(me)</span>}
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      @if (loadError(); as e) {
+        <p class="lm-alert" role="alert">{{ e }}</p>
+      }
+      @if (d.sound_warning; as w) {
+        <p class="lm-alert" role="note"><b class="nowrap">Sound problem</b><span>{{ w }}</span></p>
+      }
+      @if (named(); as m) {
+        <p class="lm-note lm-note--ok" role="status">
+          <span>{{ m }}</span>
+          <button type="button" class="lm-btn lm-btn--quiet lm-btn--icon note-close" (click)="named.set(null)" aria-label="Close the message">×</button>
+        </p>
+      }
+    </header>
+
+    <div class="jump">
+      <div class="jump__tabs" aria-label="In this meeting" role="tablist">
+      <button type="button" role="tab" id="tab-summary" aria-controls="meeting-panel" class="jump__tab" [attr.aria-selected]="tab() === 'summary'"
+        [attr.tabindex]="tab() === 'summary' ? 0 : -1" (click)="tab.set('summary')" (keydown)="onTabKey($event)">Summary</button>
+      <button type="button" role="tab" id="tab-actions" aria-controls="meeting-panel" class="jump__tab" [attr.aria-selected]="tab() === 'actions'"
+        [attr.tabindex]="tab() === 'actions' ? 0 : -1" (click)="tab.set('actions')" (keydown)="onTabKey($event)">
+        Action items <span class="jump__count lm-mono">{{ actions().length }}</span>
+      </button>
+      <button type="button" role="tab" id="tab-transcript" aria-controls="meeting-panel" class="jump__tab" [attr.aria-selected]="tab() === 'transcript'"
+        [attr.tabindex]="tab() === 'transcript' ? 0 : -1" (click)="tab.set('transcript')" (keydown)="onTabKey($event)">
+        Transcript <span class="jump__count lm-mono">{{ lines().length }}</span>
+      </button>
+      </div>
+
+      <div class="end">
+        <button type="button" class="lm-btn lm-btn--sm" (click)="open(d.meeting.obsidian_uri)" [disabled]="!d.meeting.obsidian_uri"
+          [attr.aria-label]="dir.openLabel()" [title]="dir.openLabel()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+          <span class="end__label">{{ dir.openLabel() }}</span>
+        </button>
+        <!-- A narrow window shows only the copy button of the open tab. -->
+        <button type="button" class="lm-btn lm-btn--sm end__copy" [class.end__copy--other]="tab() === 'transcript'"
+          [class.lm-btn--copied]="copied() === 'summary'" (click)="copy('summary')" [attr.aria-label]="copied() === 'summary' ? 'Copied ✓' : 'Copy summary'" [disabled]="!d.summary">
+          @if (copied() === 'summary') {Copied ✓} @else {<span>Copy<span class="end__what"> summary</span></span>}
+        </button>
+        <button type="button" class="lm-btn lm-btn--sm end__copy" [class.end__copy--other]="tab() !== 'transcript'"
+          [class.lm-btn--copied]="copied() === 'transcript'" (click)="copy('transcript')" [attr.aria-label]="copied() === 'transcript' ? 'Copied ✓' : 'Copy transcript'" [disabled]="!lines().length">
+          @if (copied() === 'transcript') {Copied ✓} @else {<span>Copy<span class="end__what"> transcript</span></span>}
+        </button>
+        <span class="sr-only" aria-live="polite">{{ copied() ? 'Copied to the clipboard' : '' }}</span>
+        <span class="delete">
+          <button #deleteBtn type="button" class="lm-btn lm-btn--sm lm-btn--delete" (click)="askDelete()" [disabled]="deleting()"
+            aria-label="Delete meeting" title="Delete meeting" aria-haspopup="dialog" [attr.aria-expanded]="confirmDelete()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3" /></svg>
+            <span class="end__label">Delete meeting</span>
+          </button>
+          @if (confirmDelete()) {
+            <div class="lm-popover delete__pop" role="alertdialog" aria-modal="false" aria-labelledby="del-title" aria-describedby="del-text"
+              (keydown.escape)="cancelDelete()">
+              <h3 id="del-title" class="lm-popover__title">Delete “{{ d.meeting.title }}”?</h3>
+              <p id="del-text" class="lm-popover__text">The note and the transcript go to the <code>.trash</code> folder of your notes.
+                The audio goes to <code>~/LocalMinutes/trash</code>. To restore the meeting, move the files back.</p>
+              <div class="lm-popover__actions">
+                <button #cancelBtn type="button" class="lm-btn lm-btn--sm" (click)="cancelDelete()" [disabled]="deleting()">Cancel</button>
+                <button type="button" class="lm-btn lm-btn--sm lm-btn--rec" (click)="deleteMeeting()" [disabled]="deleting()">
+                  {{ deleting() ? 'Deleting…' : 'Delete meeting' }}
+                </button>
+              </div>
+            </div>
+          }
+        </span>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <div class="columns" [class.columns--two]="showWho() || showSideTasks()">
+        @if (showWho() || showSideTasks()) {
+        <!-- Wide window: a column on the right. Narrow window: the names card is one line above the summary. -->
+        <section class="side" [class.side--other]="tab() !== 'summary'" aria-label="More about this meeting">
+          @if (showWho()) {
+            <section class="lm-card who" [class.who--closed]="!whoOpen()" aria-labelledby="who-title">
+              <div class="who__head">
+                <h3 id="who-title" class="lm-heading">{{ unknown().length === 1 ? '1 voice has no name' : unknown().length + ' voices have no name' }}</h3>
+                <span class="who__tools">
+                  <button type="button" class="lm-btn lm-btn--sm who__open" (click)="whoOpen.set(!whoOpen())" [attr.aria-expanded]="whoOpen()"
+                    aria-controls="who-body">{{ whoOpen() ? 'Close the list' : 'Give names' }}</button>
+                  <button type="button" class="lm-btn lm-btn--quiet lm-btn--sm" (click)="whoHidden.set(true)">Not now</button>
+                </span>
+              </div>
+              <div class="who__body" id="who-body">
+                <p class="who__text">Play a sample, then type the name. The app then knows this voice. The name of a known person joins the two.</p>
+                <datalist id="known-people">
+                  @for (p of people(); track p.lm_person_id) {
+                    <option [value]="p.name"></option>
+                  }
+                </datalist>
+                <ul class="who__list">
+                  @for (u of unknown(); track u.name) {
+                    <li class="who__row">
+                      <button type="button" class="who__play" (click)="playSample(u.name, u.sample)" [disabled]="!u.sample || !hasAudio()"
+                        [attr.aria-label]="(sampleOf() === u.name && playing() ? 'Stop the sample of ' : 'Play an 8-second sample of ') + u.name">
+                        @if (sampleOf() === u.name && playing()) {
+                          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="0.6" /><rect x="9.5" y="3" width="3" height="10" rx="0.6" /></svg>
+                        } @else {
+                          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" /></svg>
+                        }
+                      </button>
+                      <div class="who__about">
+                        <p class="who__name">{{ u.name }} <span class="lm-faint">· {{ u.lines }} {{ u.lines === 1 ? 'line' : 'lines' }}</span></p>
+                        @if (u.sample; as l) {
+                          <p class="who__quote" [title]="l.text">
+                            <button type="button" class="lm-timelink" (click)="seek(l.start_ms, true); tab.set('transcript')"
+                              [attr.aria-label]="'Play from ' + clock(l.start_ms)">{{ clock(l.start_ms) }}</button>
+                            “{{ l.text }}”
+                          </p>
+                        }
+                      </div>
+                      <form class="who__form" (submit)="$event.preventDefault(); saveName(u.name)">
+                        <input class="lm-input" type="text" list="known-people" autocomplete="off" spellcheck="false"
+                          placeholder="Type a name" [value]="draft()[u.name] ?? ''" (input)="setDraft(u.name, $any($event.target).value)"
+                          [disabled]="naming() !== null" [attr.aria-label]="'Name of ' + u.name" />
+                        <button type="submit" class="lm-btn lm-btn--main" [disabled]="!(draft()[u.name] ?? '').trim() || naming() !== null"
+                          [attr.aria-label]="'Save the name of ' + u.name">{{ naming() === u.name ? 'Saving…' : 'Save' }}</button>
+                      </form>
+                    </li>
+                  }
+                </ul>
+                @if (nameError(); as e) {
+                  <p class="lm-alert" role="alert">{{ e }}</p>
+                }
+              </div>
+            </section>
+          }
+          @if (showSideTasks()) {
+            <section class="lm-card todo" aria-labelledby="todo-title">
+              <div class="who__head">
+                <h3 id="todo-title" class="lm-heading">Action items</h3>
+                <span class="lm-small"><span class="lm-mono">{{ openActions() }}</span> open</span>
+              </div>
+              <ul class="todo__list">
+                @for (a of actions(); track a.ai_id) {
+                  <li [class.is-done]="a.done">
+                    <label class="todo__row">
+                      <input type="checkbox" class="tick" [checked]="a.done" [disabled]="taskBusy() === a.ai_id" (change)="toggleTask(a, $any($event.target))" />
+                      <span class="tasks__task">{{ plainTask(a.task) }}</span>
+                    </label>
+                    @if (a.owner || a.due) {
+                      <span class="todo__meta">{{ a.owner }}@if (a.due) {<span class="lm-mono">{{ a.due }}</span>}</span>
+                    }
+                  </li>
+                }
+              </ul>
+              @if (taskError()) {<p class="lm-alert" role="alert">{{ taskError() }}</p>}
+            </section>
+          }
+        </section>
+        }
+      <div class="reading" id="meeting-panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
+        @if (tab() === 'summary') {
+          <section class="summary" aria-labelledby="sum-title">
+            <div class="section-head">
+              <h3 id="sum-title" class="lm-title">Summary</h3>
+              <span class="section-head__end">
+                <span class="lm-small lm-faint">Made on this Mac</span>
+                <button type="button" class="lm-btn lm-btn--sm lm-btn--quiet" (click)="reprocess()" [disabled]="reprocessed()"
+                  title="Make the transcript and the summary again">{{ reprocessed() ? 'Re-process queued' : 'Re-process' }}</button>
+              </span>
+            </div>
+            @for (b of summary().blocks; track $index) {
+              @switch (b.kind) {
+                @case ('heading') {
+                  @if (b.level === 2) {<h4 class="lm-heading summary__h"><lm-inline [content]="b.content" /></h4>}
+                  @else {<h5 class="summary__h3"><lm-inline [content]="b.content" /></h5>}
+                }
+                @case ('item') {
+                  <p class="summary__item"><lm-inline [content]="b.content" /></p>
+                }
+                @case ('para') {
+                  <p class="lm-reading"><lm-inline [content]="b.content" /></p>
+                }
+              }
+            }
+            @if (summary().empty.length) {
+              <p class="lm-small summary__none">Nothing for: {{ summary().empty.join(', ') }}.</p>
+            } @else if (!summary().blocks.length) {
+              <p class="lm-alert" role="status">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                <span><b>Summary pending.</b> The transcript is ready. The app writes the summary when a summary model is installed. See Models.</span>
+              </p>
+            }
+          </section>
+        }
+
+        @if (tab() === 'actions') {
+          <section class="actions" aria-labelledby="ai-title">
+            <div class="section-head">
+              <h3 id="ai-title" class="lm-title">Action items
+                @if (actions().length) {
+                  <span class="section-head__sub"><span class="lm-mono">{{ openActions() }}</span> open ·
+                    <span class="lm-mono">{{ actions().length - openActions() }}</span> done</span>
+                }
+              </h3>
+              @if (actions().length) {
+                <div class="lm-segmented" role="group" aria-label="Show">
+                  <button type="button" [attr.aria-pressed]="actionFilter() === 'open'" (click)="actionFilter.set('open')">Open</button>
+                  <button type="button" [attr.aria-pressed]="actionFilter() === 'all'" (click)="actionFilter.set('all')">All</button>
+                </div>
+              }
+            </div>
+            @if (shownActions().length) {
+              <table class="tasks">
+                <thead>
+                  <tr>
+                    <th scope="col" class="tasks__done"><span class="sr-only">Done</span></th>
+                    <th scope="col">Task</th>
+                    <th scope="col" class="tasks__owner">Owner</th>
+                    @if (hasDue()) {<th scope="col" class="tasks__due">Due</th>}
+                    <th scope="col"><span class="sr-only">Change</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (a of shownActions(); track a.ai_id) {
+                    @if (editing() === a.ai_id) {
+                    <tr>
+                      <td [attr.colspan]="hasDue() ? 5 : 4">
+                        <lm-task-editor [item]="a" [people]="people()" [busy]="taskBusy() === a.ai_id" [error]="taskError()"
+                          (saved)="saveTask(a, $event)" (cancelled)="stopEdit(a)" />
+                      </td>
+                    </tr>
+                    } @else if (isDeleted(a)) {
+                    <tr>
+                      <td [attr.colspan]="hasDue() ? 5 : 4">
+                        <div class="tasks__deleted">
+                          <span class="row-deleted">Deleted: {{ plainTask(a.task) }}</span>
+                          <button type="button" class="lm-btn lm-btn--sm" [id]="'undo-' + a.ai_id" (click)="undoDelete(a)" [disabled]="taskBusy() === a.ai_id"
+                            [attr.aria-label]="'Undo the delete of: ' + plainTask(a.task)">Undo</button>
+                        </div>
+                      </td>
+                    </tr>
+                    } @else {
+                    <tr [class.is-done]="a.done">
+                      <td class="tasks__done">
+                        <input type="checkbox" class="tick" [checked]="a.done" [disabled]="taskBusy() === a.ai_id"
+                          (change)="toggleTask(a, $any($event.target))" [attr.aria-label]="'Done: ' + a.task" />
+                      </td>
+                      <td class="tasks__task"><lm-inline [content]="parseInline(a.task)" /></td>
+                      <td class="tasks__meta">{{ a.owner ?? '—' }}</td>
+                      @if (hasDue()) {<td class="tasks__meta lm-mono">{{ a.due ?? '—' }}</td>}
+                      <td class="tasks__edit">
+                        <button type="button" class="lm-btn lm-btn--quiet lm-btn--sm row-edit" [id]="'edit-' + a.ai_id" (click)="startEdit(a)"
+                          [attr.aria-label]="'Edit: ' + a.task">Edit</button>
+                        <button type="button" class="lm-btn lm-btn--quiet row-edit row-delete" [id]="'delete-' + a.ai_id" (click)="removeTask(a)"
+                          [disabled]="taskBusy() === a.ai_id" title="Delete task" [attr.aria-label]="'Delete: ' + a.task">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3" /></svg>
+                        </button>
+                      </td>
+                    </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            } @else {
+              <p class="lm-small">{{ actions().length ? 'All action items are done.' : 'This meeting has no action items.' }}</p>
+            }
+            @if (taskError() && !editing()) {<p class="lm-alert" role="alert">{{ taskError() }}</p>}
+            @if (actions().length) {
+              <p class="lm-small lm-faint">The app writes each change to the meeting note. You can also change the items in {{ dir.noteApp() }}.</p>
+            }
+          </section>
+        }
+
+        @if (tab() === 'transcript') {
+          <section class="transcript" aria-labelledby="tr-title">
+            <div class="section-head transcript__head">
+              <h3 id="tr-title" class="lm-title">Transcript
+                <span class="section-head__sub"><span class="lm-mono">{{ lines().length }}</span> lines</span>
+              </h3>
+              <div class="transcript__tools">
+                <label class="lm-search transcript__find">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M20 20l-4.8-4.8" /></svg>
+                  <input type="search" aria-label="Find in transcript" placeholder="Find in transcript" [value]="find()"
+                    (input)="find.set($any($event.target).value)" />
+                </label>
+                <label class="follow"><input type="checkbox" [checked]="following()" (change)="following.set($any($event.target).checked)" />Follow audio</label>
+              </div>
+            </div>
+            <!-- The name of each line is its visible text (Voice Control users say what they see). -->
+            <span id="line-hint" class="sr-only">Plays the audio from this line.</span>
+            <ol class="lines" #transcript>
+              @for (l of shownLines(); track l.block_id; let i = $index) {
+                <li [id]="'line-' + l.block_id" [class.is-next]="sameSpeaker(i)">
+                  <button type="button" class="line lm-row" (click)="seek(l.start_ms, true)"
+                    [attr.aria-current]="l.block_id === activeBlock() ? 'true' : null" aria-describedby="line-hint">
+                    <span class="line__time" [class.is-off]="!hasAudio()">{{ clock(l.start_ms) }}</span>
+                    <span class="line__body">
+                      @if (sameSpeaker(i)) {
+                        <span class="sr-only">{{ l.speaker }}: </span>
+                      } @else {
+                        <span class="line__who" [style.color]="colors().get(l.speaker)">{{ l.speaker }}: </span>
+                      }
+                      <span class="line__text">{{ l.text }}</span>
+                    </span>
+                    <span class="line__hint" aria-hidden="true">{{ l.block_id === activeBlock() && playing() ? 'Playing' : '▶ Play' }}</span>
+                  </button>
+                </li>
+              } @empty {
+                <li class="lm-small">{{ find() ? 'No line contains “' + find() + '”.' : 'This meeting has no transcript lines.' }}</li>
+              }
+            </ol>
+          </section>
+        }
+      </div>
+      </div>
+    </div>
+
+    <section class="player" aria-label="Audio player">
+      @if (othersSrc(); as src) {
+        <audio #others [src]="src" preload="metadata" (timeupdate)="onTimeUpdate()" (loadedmetadata)="onMeta()" (ended)="onEnded()"></audio>
+      }
+      @if (meSrc(); as src) {
+        <audio #me [src]="src" preload="metadata" (loadedmetadata)="onMeta()" (timeupdate)="othersSrc() ? null : onTimeUpdate()" (ended)="onEnded()"></audio>
+      }
+      <button type="button" class="player__play" (click)="toggle()" [disabled]="!hasAudio()" [attr.aria-label]="playing() ? 'Pause' : 'Play'">
+        @if (playing()) {
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" /><rect x="9.5" y="2" width="3.5" height="12" rx="1" /></svg>
+        } @else {
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.2v11.6a.7.7 0 0 0 1.06.6l9.3-5.8a.7.7 0 0 0 0-1.2l-9.3-5.8A.7.7 0 0 0 4.5 2.2Z" /></svg>
+        }
+      </button>
+      @if (hasAudio()) {
+        <button type="button" class="player__skip" (click)="skip(-10000)" aria-label="Back 10 seconds" title="Back 10 seconds">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7 M4 4v4h4" /></svg>
+        </button>
+        <button type="button" class="player__skip player__skip--on" (click)="skip(10000)" aria-label="Forward 10 seconds" title="Forward 10 seconds">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7 M20 4v4h-4" /></svg>
+        </button>
+        <span class="player__time lm-mono">{{ clock(shown()) }} <span class="lm-faint">/ {{ clock(duration()) }}</span></span>
+        <div class="player__bar" [class.is-dragging]="scrub() !== null" role="slider" tabindex="0" aria-label="Position"
+          [attr.aria-valuemin]="0" [attr.aria-valuemax]="duration()" [attr.aria-valuenow]="shown()"
+          [attr.aria-valuetext]="clock(shown()) + ' of ' + clock(duration())"
+          (pointerdown)="scrubStart($event)" (pointermove)="scrubMove($event)" (pointerup)="scrubEnd()"
+          (pointercancel)="scrub.set(null)" (pointerleave)="hover.set(null)" (keydown)="onBarKey($event)">
+          <span class="player__track"></span>
+          <span class="player__fill" [style.width.%]="(shown() / duration()) * 100"></span>
+          <span class="player__knob" [style.left.%]="(shown() / duration()) * 100"></span>
+          @if (tip(); as t) {
+            <span class="player__tip lm-mono" [style.left.%]="(t.ms / duration()) * 100" aria-hidden="true">{{ clock(t.ms) }}</span>
+          }
+        </div>
+        <span class="player__tracks">Others + me</span>
+        <button type="button" class="player__speed" (click)="nextSpeed()" [attr.aria-label]="'Playback speed ' + speed() + ' times'">{{ speed() }}×</button>
+      } @else {
+        <span class="player__off">The audio files of this meeting are not on this Mac. The transcript stays.</span>
+      }
+    </section>
+  } @else if (loadError(); as e) {
+    <p class="lm-alert pad" role="alert">{{ e }}</p>
+  } @else if (dir.meetings().length) {
+    <p class="lm-small pad">Select a meeting.</p>
+  }
+</section>

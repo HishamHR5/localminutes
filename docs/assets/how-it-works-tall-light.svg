@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 738" width="380" height="738" role="img" aria-labelledby="ti de">
+<title id="ti">How LocalMinutes works</title>
+<desc id="de">On your Mac, the sound of the meeting app and your microphone go to Record. Then Transcribe writes the text with the names of the speakers, and Summarize writes the summary and the tasks. The result is Markdown notes in your folder. An index of the notes feeds Search and Ask in the app window. Nothing goes to the cloud.</desc>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;text-anchor:middle}
+.t{font-size:16px;font-weight:600;fill:#1B1B1F}.u{font-size:12.5px;fill:#5A5A66}
+.mac{fill:#F7F7F9;stroke:#C8C8D0;stroke-width:1.5}.lab{font-size:14px;font-weight:600;fill:#5A5A66;text-anchor:start}.loc{font-size:14px;font-weight:600;fill:#1E7A3D;text-anchor:end}
+.s rect{fill:#FFFFFF;stroke:#C8C8D0;stroke-width:1.5}
+.w{fill:none;stroke:#C8C8D0;stroke-width:2}.h{fill:none;stroke:#C8C8D0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.m{fill:none;stroke:#4740D4;stroke-width:7;stroke-linecap:round;stroke-dasharray:0 38;animation:go 1.5s linear infinite}.m.r{stroke:#C4262E}
+.s rect{animation:on 9s infinite}
+@keyframes go{from{stroke-dashoffset:38}to{stroke-dashoffset:0}}
+@keyframes on{0%,14%{stroke:#4740D4;fill:#ECEBFC}20%,94%{stroke:#C8C8D0;fill:#FFFFFF}100%{stroke:#4740D4;fill:#ECEBFC}}
+.k0 rect{animation-delay:0s}.k1 rect{animation-delay:1.3s}.k2 rect{animation-delay:2.6s}.k3 rect{animation-delay:3.9s}.k4 rect{animation-delay:5.2s}.k5 rect{animation-delay:6.5s}.k6 rect{animation-delay:7.8s}
+@media (prefers-reduced-motion:reduce){.m,.s rect{animation:none}.m{stroke-dasharray:none;stroke:none}}
+</style>
+<rect class="mac" x="2" y="2" width="376" height="734" rx="16"/>
+<text class="lab" x="20" y="36">Your Mac</text><text class="loc" x="360" y="36">Nothing goes to the cloud</text>
+<path class="w" d="M100 126C100 156 185 150 185 176"/><path class="m r" d="M100 126C100 156 185 150 185 176"/>
+<path class="w" d="M280 126C280 156 195 150 195 176"/><path class="m r" d="M280 126C280 156 195 150 195 176"/>
+<path class="w" d="M190 244V270"/><path class="m" d="M190 244V270"/>
+<path class="w" d="M190 338V364"/><path class="m" d="M190 338V364"/>
+<path class="w" d="M190 432V458"/><path class="m" d="M190 432V458"/>
+<path class="w" d="M190 526V552"/><path class="m" d="M190 526V552"/>
+<path class="w" d="M190 620V646"/><path class="m" d="M190 620V646"/><path class="h" d="M185 175l5 7 5-7M185 269l5 7 5-7M185 363l5 7 5-7M185 457l5 7 5-7M185 551l5 7 5-7M185 645l5 7 5-7"/><g class="s k0"><rect x="20" y="64" width="164" height="62" rx="10"/><text class="t" x="102.0" y="91">The other people</text><text class="u" x="102.0" y="111">sound of the call</text></g><g class="s k0"><rect x="196" y="64" width="164" height="62" rx="10"/><text class="t" x="278.0" y="91">You</text><text class="u" x="278.0" y="111">microphone</text></g><g class="s k1"><rect x="80" y="182" width="220" height="62" rx="10"/><text class="t" x="190.0" y="209">Record</text><text class="u" x="190.0" y="229">two tracks</text></g><g class="s k2"><rect x="80" y="276" width="220" height="62" rx="10"/><text class="t" x="190.0" y="303">Transcribe</text><text class="u" x="190.0" y="323">text and speakers</text></g><g class="s k3"><rect x="80" y="370" width="220" height="62" rx="10"/><text class="t" x="190.0" y="397">Summarize</text><text class="u" x="190.0" y="417">local AI model</text></g><g class="s k4"><rect x="80" y="464" width="220" height="62" rx="10"/><text class="t" x="190.0" y="491">Your notes</text><text class="u" x="190.0" y="511">Markdown files</text></g><g class="s k5"><rect x="80" y="558" width="220" height="62" rx="10"/><text class="t" x="190.0" y="585">Search index</text><text class="u" x="190.0" y="605">finds old meetings</text></g><g class="s k6"><rect x="80" y="652" width="220" height="62" rx="10"/><text class="t" x="190.0" y="679">Search, Ask, app window</text><text class="u" x="190.0" y="699">answers with links</text></g>
+</svg>

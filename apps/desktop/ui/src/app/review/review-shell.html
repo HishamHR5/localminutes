@@ -1,0 +1,122 @@
+<nav class="side" aria-label="Main">
+  <!-- The window buttons (close, minimize, zoom) sit in this strip. Drag it to move the window. -->
+  <div class="titlebar" data-tauri-drag-region="deep"></div>
+  <div class="brand" data-tauri-drag-region="deep">
+    <svg class="brand__icon" width="20" height="20" viewBox="0 0 28 28" aria-hidden="true">
+      <rect width="28" height="28" rx="7" class="brand__tile" />
+      <path d="M8 11v6M11 8v12M14 6v16M17 9v10M20 12v4" class="brand__wave" stroke-width="2" stroke-linecap="round" />
+    </svg>
+    <span class="brand__word">LocalMinutes</span>
+  </div>
+
+  <ul class="nav">
+    @for (s of sections; track s.path) {
+      <li>
+        <a class="nav__item" [routerLink]="s.path" routerLinkActive="is-active" #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null" [attr.title]="s.label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="s.d" /></svg>
+          <span class="nav__label">{{ s.label }}</span>
+          @if (s.path === '/people' && unknownVoices()) {
+            <span class="nav__badge" [attr.aria-label]="unknownVoices() + ' voices without a name'">{{ unknownVoices() }} unknown</span>
+          }
+          @if (s.path === '/models' && modelBadge(); as b) {
+            <span class="nav__badge" [attr.aria-label]="b.label">{{ b.text }}</span>
+          }
+        </a>
+      </li>
+    }
+  </ul>
+
+  <p class="trust">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+    <span class="trust__text">On this Mac only</span>
+  </p>
+
+  <section class="rec" aria-label="Recording" [attr.data-mode]="mode()">
+    @if (mode() === 'recording') {
+      <div class="rec__top">
+        <span class="rec__dot" aria-hidden="true"></span>
+        <span class="rec__time">{{ timer() }}</span>
+      </div>
+    }
+
+    @switch (mode()) {
+      @case ('recording') {
+        <div class="rec__info">
+          <p class="rec__status rec__status--rec" role="status">Recording: {{ line() }}</p>
+          <span class="rec__sub">Others + me</span>
+        </div>
+        @if (levels(); as l) {
+          <lm-sound-meters [levels]="l" />
+          <div role="status">
+            @if (l.warning; as w) {
+              <p class="rec__silent"><b>{{ w }}</b> If other people speak now, stop the recording and start it again.</p>
+            }
+          </div>
+        }
+        @if (waiting()) {
+          <div class="rec__wait">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            <span>
+              <span class="rec__wait-title">Waiting: a meeting records</span>
+              <span class="rec__wait-text">{{ progressTitle() }} processes after this call.</span>
+            </span>
+          </div>
+        }
+        <button type="button" class="lm-btn lm-btn--rec rec__btn" (click)="toggle()" [disabled]="busy()" aria-label="Stop recording">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="currentColor" /></svg>
+          <span class="rec__btn-label">Stop recording</span>
+        </button>
+      }
+      @default {
+        @if (progress(); as p) {
+          <div class="rec__info">
+            <p class="rec__status" role="status">Processing <span class="lm-mono">{{ p.percent }} %</span> · {{ stepInfo().name }}</p>
+            <div class="lm-progress" role="progressbar" [attr.aria-label]="'Processing ' + progressTitle()"
+              aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="p.percent"><span [style.width.%]="p.percent"></span></div>
+            <span class="rec__sub">{{ progressTitle() }}@if (stepInfo().of) { · {{ stepInfo().of }}}</span>
+          </div>
+        } @else {
+          <p class="rec__status" [class.rec__status--warn]="mode() === 'error'" role="status">{{ line() }}</p>
+        }
+        <button type="button" class="lm-btn lm-btn--main rec__btn" (click)="toggle()"
+          [disabled]="busy() || mode() === 'waiting_for_consent'" aria-label="Start recording">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor" /></svg>
+          <span class="rec__btn-label">Start recording</span>
+        </button>
+      }
+    }
+
+    @if (problem(); as p) {
+      <p class="rec__problem" role="alert">{{ p }}</p>
+    }
+  </section>
+</nav>
+
+<main class="page">
+  <router-outlet />
+</main>
+
+<div class="toast" role="status">
+  @if (status()?.vault_problem; as p) {
+    <div class="toast__box">
+      <p class="toast__title">Your notes folder is not open</p>
+      <p class="toast__text">{{ p }}</p>
+      <p class="toast__text">The meetings and the search show the last data that the app has.</p>
+    </div>
+  }
+  @if (toName(); as m) {
+    <div class="toast__box">
+      <p class="toast__title">“{{ m.title }}” is ready</p>
+      <p class="toast__text">{{ m.unknown_voices === 1 ? '1 voice has' : m.unknown_voices + ' voices have' }} no name. Listen to a sample and give the names now.
+        The tasks and later meetings then have the correct names.</p>
+      <div class="toast__actions">
+        <button type="button" class="lm-btn lm-btn--sm" (click)="toName.set(null)">Not now</button>
+        <button type="button" class="lm-btn lm-btn--sm lm-btn--main" (click)="nameVoices(m)">Name the voices</button>
+      </div>
+    </div>
+  }
+</div>

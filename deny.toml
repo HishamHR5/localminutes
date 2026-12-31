@@ -1,0 +1,62 @@
+# cargo-deny configuration (https://embarkstudios.github.io/cargo-deny/), written for cargo-deny 0.22.3.
+# CI runs: cargo deny check advisories licenses bans sources
+#
+# - advisories: known security holes (RustSec database), unmaintained and unsound crates.
+# - licenses:   only the licenses below. All allow a closed-source, paid app. Check new ones
+#               before you add them; never add GPL, LGPL or AGPL.
+# - bans:       many versions of one crate only warn (Tauri pulls in some).
+# - sources:    crates only from crates.io; no git dependencies.
+
+[graph]
+# LocalMinutes runs only on Apple Silicon Macs.
+targets = ["aarch64-apple-darwin"]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+unmaintained = "workspace"
+unsound = "workspace"
+ignore = [
+    # chrono is unmaintained (not a security hole). No safe upgrade exists. Replace it with jiff or
+    # time before the first sale. After the expiry date, CI fails again as a reminder.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; replace with jiff or time", expiry = "2027-03-20" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "bzip2-1.0.6",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    # MPL-2.0 is file-level copyleft: you can ship it in a closed app; changes to MPL files stay open.
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+[licenses.private]
+# Our own crates have `publish = false`. Their license is GPL-3.0-only (see LICENSE).
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

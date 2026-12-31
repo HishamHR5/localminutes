@@ -1,0 +1,40 @@
+[package]
+name = "localminutes-desktop"
+description = "LocalMinutes tray app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "localminutes_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { workspace = true, features = [] }
+
+[dependencies]
+lm-core.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tauri = { workspace = true, features = ["tray-icon", "image-png", "protocol-asset"] }
+tauri-plugin-opener.workspace = true
+tauri-plugin-notification.workspace = true
+tauri-plugin-deep-link.workspace = true
+tauri-plugin-single-instance.workspace = true
+dirs.workspace = true
+lm-capture.workspace = true
+lm-detect.workspace = true
+lm-pipeline.workspace = true
+lm-vault.workspace = true
+lm-index.workspace = true
+lm-llm.workspace = true
+lm-watcher.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

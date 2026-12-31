@@ -1,0 +1,27 @@
+[package]
+name = "lm-pipeline"
+description = "LocalMinutes processing pipeline: transcript, speakers, summary, vault, index"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+lm-core.workspace = true
+lm-capture.workspace = true
+lm-asr.workspace = true
+lm-diarize.workspace = true
+lm-llm.workspace = true
+lm-vault.workspace = true
+lm-index.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+sha2.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

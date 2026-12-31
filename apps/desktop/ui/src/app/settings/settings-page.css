@@ -1,0 +1,555 @@
+/*
+ * Settings. Two places use this page:
+ * - the Settings tab of the main window (class "embedded"): a header, the
+ *   section list on the left, and one group of settings with the save buttons;
+ * - the separate Settings window: the recorder panel on top, then the same
+ *   form. The full page scrolls.
+ */
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--lm-bg);
+}
+
+:host(.embedded) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The native title bar is hidden: this strip holds the window buttons. */
+.titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  font: var(--lm-text-body);
+  font-weight: 600;
+  color: var(--lm-text-2);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------------------------------------------------------------- recorder panel */
+
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--lm-border);
+  border-radius: var(--lm-radius-lg);
+  background: var(--lm-raised);
+}
+
+.deck[data-mode='recording'] {
+  border-color: transparent;
+  background: var(--lm-rec-soft);
+}
+
+.deck__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lamp {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 2px solid var(--lm-control);
+  border-radius: 50%;
+}
+
+.deck[data-mode='recording'] .lamp {
+  border: 0;
+  background: var(--lm-rec);
+  animation: lm-pulse 1.4s ease-in-out infinite;
+}
+
+.deck[data-mode='consent'] .lamp,
+.deck[data-mode='error'] .lamp {
+  border-color: var(--lm-warn-text);
+}
+
+.deck[data-mode='processing'] .lamp {
+  border-color: var(--lm-accent);
+}
+
+.deck__word {
+  font: var(--lm-text-heading);
+}
+
+.deck[data-mode='recording'] .deck__word {
+  color: var(--lm-rec-text);
+}
+
+.deck__version {
+  margin-left: auto;
+  font: var(--lm-text-small);
+  color: var(--lm-text-3);
+}
+
+.deck__time {
+  margin-top: 2px;
+  font-family: var(--lm-font-mono);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--lm-text-3);
+}
+
+.deck[data-mode='recording'] .deck__time,
+.deck[data-mode='processing'] .deck__time {
+  color: var(--lm-text);
+}
+
+.deck__meter {
+  margin: 2px 0;
+}
+
+.deck__line {
+  max-width: 60ch;
+  color: var(--lm-text);
+  overflow-wrap: anywhere;
+}
+
+.deck[data-mode='error'] .deck__line {
+  color: var(--lm-warn-text);
+}
+
+.deck__aside {
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+/* Setup check list */
+.ready {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--lm-border);
+  list-style: none;
+}
+
+.ready li {
+  display: grid;
+  grid-template-columns: 18px 120px minmax(0, 1fr);
+  align-items: baseline;
+  font: var(--lm-text-small);
+}
+
+.ready__mark {
+  font-weight: 700;
+  color: var(--lm-warn-text);
+}
+
+.ready--ok .ready__mark {
+  color: var(--lm-ok);
+}
+
+.ready__label {
+  color: var(--lm-text);
+}
+
+.ready__detail {
+  overflow: hidden;
+  color: var(--lm-text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.deck__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lm-space-2);
+  margin-top: 10px;
+}
+
+.deck__msg {
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+.deck__msg--error {
+  color: var(--lm-warn-text);
+}
+
+.warning {
+  margin: 12px 16px 0;
+}
+
+:host(.embedded) .warning {
+  margin: 12px 28px 0;
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+
+:host(.embedded) .layout {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The separate Settings window is narrow (700 px). */
+:host(:not(.embedded)) .layout {
+  grid-template-columns: 172px minmax(0, 1fr);
+  padding-left: 6px;
+}
+
+:host(:not(.embedded)) form > fieldset {
+  padding: 0 24px;
+}
+
+:host(:not(.embedded)) .savebar { padding-inline: 24px; }
+
+.rail {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 10px;
+}
+
+:host(.embedded) .rail {
+  position: static;
+  align-self: stretch;
+  border-right: 1px solid var(--lm-border);
+  background: var(--lm-bg-subtle);
+}
+
+.rail button {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--lm-radius-sm);
+  background: none;
+  color: var(--lm-text-2);
+  font: var(--lm-text-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rail button:hover {
+  background: var(--lm-raised);
+  color: var(--lm-text);
+}
+
+.rail button[aria-current='true'] {
+  background: var(--lm-accent-soft);
+  color: var(--lm-accent-text);
+  font-weight: 600;
+}
+
+form {
+  min-width: 0;
+}
+
+:host(.embedded) form {
+  overflow-y: auto;
+}
+
+form > fieldset {
+  max-width: 696px;
+  margin: 0;
+  padding: 0 28px;
+  border: 0;
+  min-width: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 0 16px;
+}
+
+.group[hidden],
+.savebar[hidden] { display: none; }
+
+/* A wide window shows the fields of the group in two columns. */
+@container page (min-width: 1100px) {
+  :host(.embedded) form > fieldset { max-width: 1160px; }
+
+  .group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px 40px;
+  }
+
+  .group > h2,
+  .group > .group__intro,
+  .group > .themes,
+  .group > .models-link { grid-column: 1 / -1; }
+
+  /* The name and the folder are beside the two Obsidian choices. */
+  #you > .lm-choices { grid-column: 2; grid-row: span 2; }
+}
+
+h2 {
+  font: var(--lm-text-title);
+}
+
+.group__intro {
+  margin-top: -10px;
+  max-width: 62ch;
+  font: var(--lm-text-body);
+  line-height: 19px;
+  color: var(--lm-text-2);
+}
+
+/* ---------------------------------------------------------------- appearance */
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.theme__swatch {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border: 1px solid var(--lm-border-strong);
+  border-radius: var(--lm-radius-sm);
+}
+
+/* The swatches show both themes at all times (tokens in styles.css). */
+.theme__swatch[data-swatch='light'] { background: var(--lm-swatch-light); }
+.theme__swatch[data-swatch='dark'] { background: var(--lm-swatch-dark); }
+.theme__swatch[data-swatch='system'] { background: linear-gradient(90deg, var(--lm-swatch-light) 50%, var(--lm-swatch-dark) 50%); }
+
+.theme__swatch span {
+  width: 28%;
+  margin: 6px 0 6px 6px;
+  border-radius: 3px;
+  background: var(--lm-accent);
+}
+
+@media (max-width: 560px) {
+  .themes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------------------------------------------------------- fields */
+
+.lm-field__label {
+  font: var(--lm-text-body);
+  font-weight: 600;
+  color: var(--lm-text);
+}
+
+.field--short .lm-input {
+  width: 96px;
+}
+
+.lm-input--num {
+  font-variant-numeric: tabular-nums;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 14px;
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+.unit .lm-input {
+  width: 96px;
+  flex: none;
+}
+
+/* A checkbox drawn as a switch. */
+.switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.switch input {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  margin: 1px 0 0;
+  border-radius: 9px;
+  background: var(--lm-control);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--lm-duration-fast) var(--lm-ease);
+}
+
+.switch input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lm-bg);
+  transition: transform var(--lm-duration-fast) var(--lm-ease);
+}
+
+.switch input:checked {
+  background: var(--lm-accent);
+}
+
+.switch input:checked::after {
+  background: var(--lm-on-accent);
+  transform: translateX(14px);
+}
+
+.switch input:focus-visible {
+  outline-offset: 2px;
+}
+
+.switch__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: var(--lm-text-body);
+  font-weight: 600;
+}
+
+.switch__text small {
+  max-width: 58ch;
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+/* ---------------------------------------------------------------- models (a link to the Models page) */
+
+.models-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--lm-border);
+  border-radius: var(--lm-radius-md);
+  background: var(--lm-raised);
+}
+
+.models-link__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.models-link__list div {
+  display: flex;
+  gap: 8px;
+}
+
+.models-link__list dt {
+  min-width: 110px;
+  color: var(--lm-text-2);
+}
+
+.models-link__list dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.make-folder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: -6px;
+}
+
+.make-folder small {
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+/* ---------------------------------------------------------------- save bar */
+
+.savebar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 28px 14px;
+  background: var(--lm-bg);
+}
+
+.savebar__text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--lm-text-body);
+  color: var(--lm-text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.savebar__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--lm-warn-text);
+}
+
+.savebar--dirty .savebar__text {
+  color: var(--lm-text);
+}
+
+.savebar--error .savebar__text {
+  color: var(--lm-warn-text);
+  white-space: normal;
+}
+
+.savebar__text code {
+  font-family: var(--lm-font-mono);
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------------- narrow windows */
+
+@media (max-width: 560px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+
+  .ready li {
+    grid-template-columns: 18px 1fr;
+  }
+
+  .ready__detail {
+    grid-column: 2;
+  }
+}

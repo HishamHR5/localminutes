@@ -1,0 +1,900 @@
+:host {
+  display: grid;
+  /* The user can change the width (--list). The meeting keeps 440 px. */
+  grid-template-columns: clamp(220px, var(--list, var(--lm-list-width)), 100vw - var(--lm-sidebar-width) - 440px) minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- meeting list */
+
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--lm-bg-subtle);
+  border-right: 1px solid var(--lm-border);
+}
+
+/* Over the line between the list and the meeting. */
+.split {
+  position: absolute;
+  inset: 0 -5px 0 auto;
+  z-index: 5;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.split::after {
+  content: '';
+  position: absolute;
+  inset: 0 3px;
+  background: transparent;
+}
+
+.split:hover::after,
+.split:focus-visible::after { background: var(--lm-accent); }
+.split:focus-visible { outline: none; }
+
+.list__head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px var(--lm-space-4) 10px;
+}
+
+.list__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--lm-space-2);
+}
+
+.list__count {
+  font: var(--lm-text-small);
+  color: var(--lm-text-3);
+}
+
+.list__body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 var(--lm-space-2) var(--lm-space-3);
+}
+
+.day {
+  margin: 10px var(--lm-space-2) var(--lm-space-1);
+}
+
+.lm-row__meta .lm-mono {
+  white-space: nowrap;
+}
+
+.list__msg {
+  margin-top: var(--lm-space-3);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--lm-space-4) var(--lm-space-2);
+  color: var(--lm-text-2);
+}
+
+.note-close {
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  font-size: 15px;
+}
+
+/* ---------------------------------------------------------------- meeting view */
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--lm-bg);
+  /* The layout follows the width of this pane, not of the window. */
+  container: detail / inline-size;
+}
+
+.pad {
+  margin: var(--lm-space-6) 28px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-space-2);
+  padding: 16px 28px 12px;
+  border-bottom: 1px solid var(--lm-border);
+}
+
+.head__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lm-space-2);
+}
+
+.head__title {
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  /* Two lines at most. The pointer shows the full title. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rename {
+  display: flex;
+  gap: var(--lm-space-2);
+}
+
+.rename__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.head__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font: var(--lm-text-body);
+  color: var(--lm-text-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.delete {
+  position: relative;
+}
+
+.delete__pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  width: 380px;
+  max-width: calc(100cqw - 48px);
+}
+
+/* ---------------------------------------------------------------- jump bar */
+
+.jump {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--lm-space-4);
+  height: var(--lm-jumpbar-height);
+  flex: none;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--lm-border);
+}
+
+.jump__tabs {
+  display: flex;
+  gap: 22px;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--lm-space-2);
+}
+
+.jump__tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--lm-text-2);
+  font: var(--lm-text-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jump__tab:hover {
+  color: var(--lm-text);
+}
+
+.jump__tab[aria-selected='true'] {
+  border-bottom-color: var(--lm-accent);
+  color: var(--lm-text);
+  font-weight: 600;
+}
+
+.jump__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.jump__count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--lm-text-3);
+}
+
+/* ---------------------------------------------------------------- scroll area */
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.columns {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 28px var(--lm-space-6);
+}
+
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  max-width: 920px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-space-4);
+  min-width: 0;
+}
+
+/* One column: the names card is above the summary, and the tasks have their own tab. */
+@container detail (max-width: 959px) {
+  .side--other,
+  .todo { display: none; }
+  .side:not(:has(.who)) { display: none; }
+  .who--closed .who__body { display: none; }
+}
+
+@container detail (min-width: 960px) {
+  .columns--two {
+    display: grid;
+    grid-template-columns: minmax(0, 760fr) minmax(0, 560fr);
+    align-items: start;
+    gap: var(--lm-space-8);
+    max-width: 1500px;
+  }
+
+  .columns--two > .side { grid-column: 2; grid-row: 1; }
+  .columns--two > .reading { grid-column: 1; grid-row: 1; }
+  .who__open { display: none; }
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--lm-space-3);
+}
+
+.section-head__end {
+  display: flex;
+  align-items: center;
+  gap: var(--lm-space-2);
+}
+
+.section-head__sub {
+  margin-left: 6px;
+  font: var(--lm-text-body);
+  color: var(--lm-text-3);
+}
+
+/* ---------------------------------------------------------------- who is this? */
+
+.who {
+  container: who / inline-size;
+}
+
+.who,
+.todo {
+  padding: 12px 14px;
+}
+
+.who__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lm-space-3);
+}
+
+.who__tools {
+  display: flex;
+  gap: var(--lm-space-1);
+}
+
+.who__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.who__text {
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+.who__list,
+.todo__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Play, the voice and the name field are on one row. */
+.who__row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 220px);
+  gap: 8px 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--lm-border);
+}
+
+.who__row:last-child {
+  padding-bottom: 0;
+}
+
+.who__play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--lm-border-strong);
+  border-radius: 50%;
+  background: var(--lm-bg);
+  color: var(--lm-accent-text);
+  cursor: pointer;
+}
+
+.who__play:hover:not(:disabled) {
+  background: var(--lm-raised);
+}
+
+.who__play:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.who__about {
+  min-width: 0;
+}
+
+.who__name {
+  font: var(--lm-text-body);
+  font-weight: 600;
+  color: var(--lm-warn-text);
+}
+
+.who__quote {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+.who__form {
+  display: flex;
+  gap: 6px;
+}
+
+.who__form .lm-btn {
+  padding: 0 12px;
+}
+
+@container who (max-width: 459px) {
+  .who__row { grid-template-columns: 32px minmax(0, 1fr); }
+  .who__form { grid-column: 2; }
+}
+
+.todo__list {
+  margin-top: 6px;
+}
+
+.todo__list li {
+  padding: 7px 0;
+  border-top: 1px solid var(--lm-border);
+}
+
+.todo__list li:last-child {
+  padding-bottom: 0;
+}
+
+.todo__row {
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.todo__row .tick {
+  flex: none;
+}
+
+.todo__meta {
+  display: flex;
+  gap: 10px;
+  padding-left: 26px;
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+/* ---------------------------------------------------------------- summary */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.summary__h {
+  margin-top: 6px;
+}
+
+.summary__h3 {
+  margin: 4px 0 0;
+  font: var(--lm-text-body);
+  font-weight: 600;
+  color: var(--lm-text-2);
+}
+
+.summary__item {
+  position: relative;
+  padding-left: 18px;
+  font: var(--lm-text-reading);
+}
+
+.summary__item::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--lm-text-3);
+}
+
+.summary__none {
+  margin-top: 6px;
+  color: var(--lm-text-3);
+}
+
+/* ---------------------------------------------------------------- action items */
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-space-3);
+}
+
+.tasks {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--lm-text-body);
+}
+
+.tasks th {
+  padding: 0 var(--lm-space-2) var(--lm-space-2) 0;
+  border-bottom: 1px solid var(--lm-border);
+  font: var(--lm-text-label);
+  color: var(--lm-text-3);
+  text-align: left;
+}
+
+.tasks td {
+  padding: var(--lm-space-2) var(--lm-space-2) var(--lm-space-2) 0;
+  border-bottom: 1px solid var(--lm-border);
+  vertical-align: top;
+}
+
+.tasks tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tasks__done {
+  width: 28px;
+}
+
+.tasks__meta {
+  color: var(--lm-text-2);
+}
+
+/* "Unknown speaker 004" fits on one line. */
+.tasks__owner {
+  width: 146px;
+}
+
+.tasks__due {
+  width: 92px;
+}
+
+.tasks .lm-mono {
+  font-size: 12px;
+}
+
+.is-done .tasks__task {
+  color: var(--lm-text-3);
+  text-decoration: line-through;
+}
+
+.is-done .tasks__meta {
+  color: var(--lm-text-3);
+}
+
+.tick {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+
+.tasks__edit {
+  width: 88px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tasks__deleted {
+  display: flex;
+  margin-right: calc(-1 * var(--lm-space-2));
+  gap: var(--lm-space-2);
+  align-items: center;
+}
+
+.tasks td.tasks__edit {
+  padding-block: var(--lm-space-1);
+  padding-right: 0;
+}
+
+/* ---------------------------------------------------------------- transcript */
+
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The search field stays at the top while the lines scroll. */
+.transcript__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: -10px -10px 0;
+  padding: 10px 10px 8px;
+  background: var(--lm-bg);
+}
+
+.lines li { scroll-margin-top: 60px; }
+
+.transcript__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--lm-space-3);
+}
+
+.transcript__find {
+  width: 190px;
+}
+
+.transcript__find input {
+  font: var(--lm-text-small);
+}
+
+.follow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+  cursor: pointer;
+}
+
+.follow input {
+  width: 14px;
+  height: 14px;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--lm-space-3);
+  width: calc(100% + 20px);
+  margin: 0 -10px;
+  padding: 7px 10px 3px;
+}
+
+/* The same speaker continues: no name, and the lines are close together. */
+.is-next .line {
+  padding-block: 3px;
+}
+
+.line__time {
+  font: var(--lm-text-time);
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+  color: var(--lm-accent-text);
+}
+
+.line__time.is-off {
+  color: var(--lm-text-3);
+}
+
+/* The name and the text are on one line. */
+.line__body {
+  min-width: 0;
+  font: var(--lm-text-reading);
+  line-height: 23px;
+}
+
+.line__who {
+  font-weight: 600;
+}
+
+/* Over the text, so it uses no space. */
+.line__hint {
+  visibility: hidden;
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  padding: 0 6px;
+  border-radius: var(--lm-radius-xs);
+  background: var(--lm-bg);
+  font: var(--lm-text-label);
+  line-height: 18px;
+  color: var(--lm-accent-text);
+}
+
+.line:hover .line__hint,
+.line:focus-visible .line__hint,
+.line[aria-current='true'] .line__hint {
+  visibility: visible;
+}
+
+.line__text {
+  color: var(--lm-text);
+  font-weight: 400;
+}
+
+/* ---------------------------------------------------------------- audio player */
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--lm-player-height);
+  flex: none;
+  padding: 0 20px;
+  border-top: 1px solid var(--lm-border);
+  background: var(--lm-raised);
+}
+
+.player__play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lm-accent);
+  color: var(--lm-on-accent);
+  cursor: pointer;
+}
+
+.player__play:hover:not(:disabled) {
+  background: var(--lm-accent-hover);
+}
+
+.player__play:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.player__skip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 0;
+  border-radius: var(--lm-radius-sm);
+  background: transparent;
+  color: var(--lm-text-2);
+  cursor: pointer;
+}
+
+.player__skip:hover {
+  background: var(--lm-border);
+  color: var(--lm-text);
+}
+
+.player__skip--on {
+  margin-left: -8px;
+}
+
+.player__time {
+  flex: none;
+  font-size: 12px;
+  color: var(--lm-text);
+}
+
+/* Click or drag. The area is higher than the line, so that it is easy to hit. */
+.player__bar {
+  position: relative;
+  flex: 1;
+  min-width: 60px;
+  height: 32px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.player__bar.is-dragging { cursor: grabbing; }
+
+.player__bar:focus-visible {
+  outline-offset: 0;
+  border-radius: var(--lm-radius-xs);
+}
+
+.player__track,
+.player__fill {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  height: 4px;
+  border-radius: 3px;
+}
+
+.player__bar:is(:hover, .is-dragging) :is(.player__track, .player__fill) {
+  top: 13px;
+  height: 6px;
+}
+
+.player__track {
+  right: 0;
+  background: var(--lm-border-strong);
+}
+
+.player__fill {
+  background: var(--lm-accent);
+}
+
+.player__knob {
+  position: absolute;
+  top: 9px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 2px solid var(--lm-accent);
+  border-radius: 50%;
+  background: var(--lm-bg);
+}
+
+.player__bar:is(:hover, .is-dragging) .player__knob { transform: scale(1.2); }
+.player__bar.is-dragging .player__knob { background: var(--lm-accent); }
+
+/* The time under the pointer. */
+.player__tip {
+  position: absolute;
+  bottom: 30px;
+  padding: 2px 7px;
+  border-radius: var(--lm-radius-xs);
+  background: var(--lm-text);
+  color: var(--lm-bg);
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.player__tracks {
+  flex: none;
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+.player__speed {
+  height: 24px;
+  min-width: 40px;
+  flex: none;
+  padding: 0 7px;
+  border: 1px solid var(--lm-border-strong);
+  border-radius: 5px;
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font: var(--lm-text-small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.player__off {
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+/* ---------------------------------------------------------------- narrow windows */
+
+@media (max-width: 1099px) {
+  :host {
+    grid-template-columns: clamp(220px, var(--list, 240px), 100vw - var(--lm-rail-width) - 440px) minmax(0, 1fr);
+  }
+}
+
+/* The buttons beside the tabs: all labels, then icons for the note and Delete, then the copy button gets small. */
+@container detail (max-width: 899px) {
+  .end__copy--other,
+  .end__label { display: none; }
+  .end .lm-btn:has(.end__label) { width: 28px; padding: 0; }
+}
+
+@container detail (max-width: 599px) {
+  .player__tracks { display: none; }
+}
+
+@container detail (max-width: 519px) {
+  .head,
+  .jump,
+  .columns { padding-inline: 20px; }
+  .jump__tabs { gap: 14px; }
+  .end { gap: 4px; }
+  .end__what { display: none; }
+  .tasks__owner { width: 104px; }
+  .tasks__due { width: 84px; }
+}

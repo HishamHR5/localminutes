@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 352" width="960" height="352" role="img" aria-labelledby="ti de">
+<title id="ti">How LocalMinutes works</title>
+<desc id="de">On your Mac, the sound of the meeting app and your microphone go to Record. Then Transcribe writes the text with the names of the speakers, and Summarize writes the summary and the tasks. The result is Markdown notes in your folder. An index of the notes feeds Search and Ask in the app window. Nothing goes to the cloud.</desc>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;text-anchor:middle}
+.t{font-size:16px;font-weight:600;fill:#ECECF0}.u{font-size:12.5px;fill:#A9A9B4}
+.mac{fill:#1F1F23;stroke:#4A4A53;stroke-width:1.5}.lab{font-size:14px;font-weight:600;fill:#A9A9B4;text-anchor:start}.loc{font-size:14px;font-weight:600;fill:#5CC47E;text-anchor:end}
+.s rect{fill:#26262B;stroke:#4A4A53;stroke-width:1.5}
+.w{fill:none;stroke:#4A4A53;stroke-width:2}.h{fill:none;stroke:#4A4A53;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.m{fill:none;stroke:#8F8BFF;stroke-width:7;stroke-linecap:round;stroke-dasharray:0 38;animation:go 1.5s linear infinite}.m.r{stroke:#FF7B74}
+.s rect{animation:on 9s infinite}
+@keyframes go{from{stroke-dashoffset:38}to{stroke-dashoffset:0}}
+@keyframes on{0%,14%{stroke:#8F8BFF;fill:#2C2A52}20%,94%{stroke:#4A4A53;fill:#26262B}100%{stroke:#8F8BFF;fill:#2C2A52}}
+.k0 rect{animation-delay:0s}.k1 rect{animation-delay:1.3s}.k2 rect{animation-delay:2.6s}.k3 rect{animation-delay:3.9s}.k4 rect{animation-delay:5.2s}.k5 rect{animation-delay:6.5s}.k6 rect{animation-delay:7.8s}
+@media (prefers-reduced-motion:reduce){.m,.s rect{animation:none}.m{stroke-dasharray:none;stroke:none}}
+</style>
+<rect class="mac" x="8" y="8" width="944" height="336" rx="18"/>
+<text class="lab" x="32" y="44">Your Mac</text><text class="loc" x="928" y="44">Nothing goes to the cloud</text>
+<g transform="translate(0 -40)">
+<path class="w" d="M196 142 C222 142 218 176 246 176"/><path class="m r" d="M196 142 C222 142 218 176 246 176"/>
+<path class="w" d="M196 218 C222 218 218 184 246 184"/><path class="m r" d="M196 218 C222 218 218 184 246 184"/>
+<path class="w" d="M386 180H424"/><path class="m " d="M386 180H424"/>
+<path class="w" d="M564 180H602"/><path class="m " d="M564 180H602"/>
+<path class="w" d="M742 180H780"/><path class="m " d="M742 180H780"/>
+<path class="w" d="M858 214V288"/><path class="m " d="M858 214V288"/>
+<path class="w" d="M780 322H742"/><path class="m " d="M780 322H742"/>
+<path class="w" d="M602 322H564"/><path class="m " d="M602 322H564"/>
+<path class="h" d="M418 175l7 5-7 5M596 175l7 5-7 5M774 175l7 5-7 5M853 282l5 7 5-7M748 317l-7 5 7 5M570 317l-7 5 7 5M240 175l7 5-7 5"/>
+<g class="s k0"><rect x="32" y="112" width="164" height="60" rx="10"/><text class="t" x="114.0" y="137.0">The other people</text><text class="u" x="114.0" y="158.0">sound of the meeting app</text></g>
+<g class="s k0"><rect x="32" y="188" width="164" height="60" rx="10"/><text class="t" x="114.0" y="213.0">You</text><text class="u" x="114.0" y="234.0">microphone</text></g>
+<g class="s k1"><rect x="248" y="146" width="138" height="68" rx="10"/><text class="t" x="317.0" y="175.0">Record</text><text class="u" x="317.0" y="196.0">two tracks</text></g>
+<g class="s k2"><rect x="426" y="146" width="138" height="68" rx="10"/><text class="t" x="495.0" y="175.0">Transcribe</text><text class="u" x="495.0" y="196.0">text and speakers</text></g>
+<g class="s k3"><rect x="604" y="146" width="138" height="68" rx="10"/><text class="t" x="673.0" y="175.0">Summarize</text><text class="u" x="673.0" y="196.0">local AI model</text></g>
+<g class="s k4"><rect x="782" y="146" width="152" height="68" rx="10"/><text class="t" x="858.0" y="175.0">Your notes</text><text class="u" x="858.0" y="196.0">Markdown files</text></g>
+<g class="s k5"><rect x="782" y="290" width="152" height="64" rx="10"/><text class="t" x="858.0" y="317.0">Search index</text><text class="u" x="858.0" y="338.0">finds old meetings</text></g>
+<g class="s k6"><rect x="604" y="290" width="138" height="64" rx="10"/><text class="t" x="673.0" y="317.0">Search, Ask</text><text class="u" x="673.0" y="338.0">answers with links</text></g>
+<g class="s k6"><rect x="426" y="290" width="138" height="64" rx="10"/><text class="t" x="495.0" y="317.0">App window</text><text class="u" x="495.0" y="338.0">play, edit, copy</text></g>
+</g>
+</svg>

@@ -1,0 +1,351 @@
+@if (!embedded()) {
+<!-- The window buttons sit in this strip. Drag it to move the window. -->
+<div class="titlebar" data-tauri-drag-region="deep">LocalMinutes settings</div>
+<!-- The recorder panel: what the app does now, and if it is ready to record. -->
+<section class="deck" [attr.data-mode]="mode()" aria-live="polite" aria-label="Recorder">
+  <div class="deck__head">
+    <span class="lamp" aria-hidden="true"></span>
+    <h1 class="deck__word">{{ display().word }}</h1>
+    @if (status(); as s) {
+      <span class="deck__version">LocalMinutes {{ s.version }}</span>
+    }
+  </div>
+
+  @if (display().time; as t) {
+    <p class="deck__time" [attr.aria-label]="mode() === 'processing' ? 'Progress' : 'Recording time'">{{ t }}</p>
+  }
+  @if (mode() === 'processing') {
+    <div class="lm-progress deck__meter" aria-hidden="true">
+      <span [style.width.%]="status()?.processing?.percent ?? 0"></span>
+    </div>
+  }
+  <p class="deck__line">{{ display().line }}</p>
+
+  @if (status()?.processing; as p) {
+    @if (mode() === 'recording') {
+      <p class="deck__aside">An earlier meeting is in processing: {{ stepText(p.step) }}, {{ p.percent }}%.</p>
+    }
+  }
+  @if ((status()?.pending_meetings ?? 0) > 0) {
+    <p class="deck__aside">
+      {{ status()?.pending_meetings }} meeting(s) wait for a summary model or for the vault. The app tries again every 5 minutes.
+    </p>
+  }
+
+  <ul class="ready" aria-label="Setup">
+    @for (r of ready(); track r.label) {
+      <li [class.ready--ok]="r.ok">
+        <span class="ready__mark" aria-hidden="true">{{ r.ok ? '✓' : '!' }}</span>
+        <span class="ready__label">{{ r.label }}</span>
+        <span class="ready__detail" [title]="r.detail">{{ r.detail }}</span>
+      </li>
+    }
+  </ul>
+
+  <div class="deck__controls">
+    @if (mode() === 'recording') {
+      <button type="button" class="lm-btn lm-btn--rec" [disabled]="busy()" (click)="act('stop')">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="currentColor" /></svg>Stop recording
+      </button>
+    } @else {
+      <button type="button" class="lm-btn lm-btn--main" [disabled]="busy() || !!status()?.needs_setup" (click)="act('start')">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="currentColor" /></svg>Start recording
+      </button>
+    }
+    <button type="button" class="lm-btn" [disabled]="busy() || !status()?.last_meeting_uri" (click)="act('open')">
+      Open last meeting
+    </button>
+    <button type="button" class="lm-btn" [disabled]="busy() || !status()?.last_meeting_uri" (click)="act('reprocess')">
+      Re-process last meeting
+    </button>
+  </div>
+  @if (actionMessage(); as m) {
+    <p class="deck__msg" [class.deck__msg--error]="m.kind === 'error'" role="status">{{ m.text }}</p>
+  }
+</section>
+}
+
+@if (status()?.vault_problem; as p) {
+  <p class="lm-alert warning" role="status"><span>{{ p }}</span></p>
+}
+@if (status()?.vault_warning; as w) {
+  <p class="lm-alert warning" role="status"><span><strong>WARNING:</strong> {{ w }}</span></p>
+}
+
+@if (embedded()) {
+  <header class="ui-top" data-tauri-drag-region="deep">
+    <h1>Settings</h1>
+    <p>All settings stay on this Mac.</p>
+  </header>
+}
+
+<div class="layout">
+  <nav class="rail" aria-label="Settings sections">
+    @for (g of sections; track g.id) {
+      <button type="button" (click)="section.set(g.id)" [attr.aria-current]="section() === g.id ? 'true' : null">{{ g.label }}</button>
+    }
+  </nav>
+
+  <!-- novalidate: the browser blocks a wrong value in a hidden group without a message. `save` shows the group. -->
+  <form id="settings-form" novalidate (submit)="save($event)" [attr.aria-busy]="!loaded()">
+    <fieldset [disabled]="!loaded() || saving()">
+    <div class="groups">
+      <section class="group" id="appearance" [hidden]="section() !== 'appearance'">
+        <h2>Appearance</h2>
+        <p class="group__intro">The app saves this choice at once. All LocalMinutes windows use it.</p>
+        <div class="lm-choices themes" role="radiogroup" aria-label="Theme">
+          @for (t of themes; track t.value) {
+            <label class="lm-choice theme">
+              <input type="radio" name="lm-theme" [value]="t.value" [checked]="theme() === t.value" (change)="chooseTheme(t.value)" />
+              <span class="lm-choice__text">
+                <span class="theme__swatch" [attr.data-swatch]="t.value" aria-hidden="true"><span></span></span>
+                <span class="lm-choice__title">{{ t.label }}</span>
+                <small class="lm-choice__help">{{ t.help }}</small>
+              </span>
+            </label>
+          }
+        </div>
+      </section>
+
+      <section class="group" id="you" [hidden]="section() !== 'you'">
+        <h2>You and your notes</h2>
+        <p class="group__intro">The app writes each meeting as Markdown notes into a folder. You can read them in Obsidian, or in the LocalMinutes window without Obsidian.</p>
+        <label class="lm-field">
+          <span class="lm-field__label">My name</span>
+          <input class="lm-input" type="text" [formField]="f.my_name" autocomplete="name" placeholder="Your name" />
+          <small class="lm-field__hint">Your own lines in the transcript get this name.</small>
+        </label>
+        <div class="lm-choices" role="radiogroup" aria-labelledby="obsidian-label">
+          <p class="lm-choices__legend" id="obsidian-label">Do you use Obsidian?</p>
+          <label class="lm-choice">
+            <input type="radio" value="obsidian" [formField]="f.notes_app" />
+            <span class="lm-choice__text">
+              <span class="lm-choice__title">Yes, write into my Obsidian vault</span>
+              <small class="lm-choice__help">"Open" buttons open the notes in Obsidian. The app never opens the .obsidian folder.</small>
+            </span>
+          </label>
+          <label class="lm-choice">
+            <input type="radio" value="folder" [formField]="f.notes_app" />
+            <span class="lm-choice__text">
+              <span class="lm-choice__title">No, use a normal folder</span>
+              <small class="lm-choice__help">Read your meetings in this window. "Open note" opens the Markdown file in your default text app.</small>
+            </span>
+          </label>
+        </div>
+        <label class="lm-field">
+          <span class="lm-field__label">{{ obsidian() ? 'Vault folder' : 'Notes folder' }}</span>
+          <input class="lm-input" type="text" [formField]="f.vault_path" [placeholder]="obsidian() ? '/Users/me/Documents/Vault' : '/Users/me/Documents/LocalMinutes Notes'" spellcheck="false" />
+          <small class="lm-field__hint">
+            @if (obsidian()) {
+              The full path of the folder that has your Obsidian vault.
+            } @else {
+              The full path of a folder for your meeting notes. To keep the recordings in this folder too, see Audio files.
+            }
+          </small>
+        </label>
+        @if (!obsidian()) {
+          <div class="make-folder">
+            <button type="button" class="lm-btn lm-btn--quiet" (click)="makeFolder()">Create a folder for me</button>
+            <small>Makes <code>Documents/LocalMinutes Notes</code> and puts its path above. Then click Save.</small>
+          </div>
+        }
+        <div class="pair">
+          <label class="lm-field">
+            <span class="lm-field__label">Meetings folder</span>
+            <input class="lm-input" type="text" [formField]="f.meetings_folder" spellcheck="false" />
+          </label>
+          <label class="lm-field">
+            <span class="lm-field__label">People folder</span>
+            <input class="lm-input" type="text" [formField]="f.people_folder" spellcheck="false" />
+          </label>
+        </div>
+        <div class="pair">
+          <label class="lm-field">
+            <span class="lm-field__label">Note name</span>
+            <input class="lm-input" type="text" [formField]="f.note_name_template" spellcheck="false" />
+            <small class="lm-field__hint">Use &#123;date&#125; and &#123;title&#125;.</small>
+          </label>
+          <label class="lm-field">
+            <span class="lm-field__label">Action items</span>
+            <select class="lm-input" [formField]="f.tasks_format">
+              <option value="obsidian-tasks">Obsidian Tasks (📅 date)</option>
+              <option value="plain">Plain checkboxes</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="group" id="recording" [hidden]="section() !== 'recording'">
+        <h2>Recording</h2>
+        <p class="group__intro">Tell the other participants when you record a meeting.</p>
+        <label class="switch">
+          <input type="checkbox" role="switch" [formField]="f.auto_record" />
+          <span class="switch__text">
+            <span>Detect meetings automatically</span>
+            <small>When a meeting app uses the microphone for 5 seconds. Microsoft Teams is always on; choose the other apps below.</small>
+          </span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" role="switch" [formField]="f.ask_before_recording" />
+          <span class="switch__text">
+            <span>Ask before recording</span>
+            <small>A small window asks Record or Skip. Nothing is recorded before you click Record.</small>
+          </span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" role="switch" [formField]="f.detect_zoom" />
+          <span class="switch__text">
+            <span>Detect Zoom calls</span>
+            <small>The Zoom desktop app.</small>
+          </span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" role="switch" [formField]="f.detect_whatsapp" />
+          <span class="switch__text">
+            <span>Detect WhatsApp calls</span>
+            <small>The WhatsApp desktop app. The app always asks first. Voice messages are not calls and do not start a recording.</small>
+          </span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" role="switch" [formField]="f.detect_browser_meetings" />
+          <span class="switch__text">
+            <span>Also detect calls in a web browser</span>
+            <small>For Google Meet and other web calls. The app always asks first: it cannot see which web page uses the microphone.</small>
+          </span>
+        </label>
+        <label class="lm-field field--short">
+          <span class="lm-field__label">Stop after silence</span>
+          <span class="unit">
+            <input class="lm-input lm-input--num" type="number" [formField]="f.stop_timeout_secs" />
+            <span>seconds without the microphone</span>
+          </span>
+        </label>
+      </section>
+
+      <section class="group" id="speech" [hidden]="section() !== 'speech'">
+        <h2>Speech and summary</h2>
+        <p class="group__intro">All models run on this Mac. Download, select and delete models on the Models page.</p>
+
+        <div class="models-link">
+          <dl class="models-link__list">
+            <div><dt>Speech to text</dt><dd>{{ speechName() }}{{ speechMissing() ? ' (not installed)' : '' }}</dd></div>
+            <div><dt>Summaries</dt><dd>{{ modelTitle(model().llm_model) || 'No model selected' }}{{ status()?.summary_problem ? ' (not ready)' : '' }}</dd></div>
+          </dl>
+          <button type="button" class="lm-btn" (click)="openModels()">Open Models</button>
+        </div>
+
+        <label class="lm-field">
+          <span class="lm-field__label">Language</span>
+          <input class="lm-input" type="text" [formField]="f.language" spellcheck="false" />
+          <small class="lm-field__hint">auto, or a code such as en or de. Parakeet v2 and Moonshine know English only.</small>
+        </label>
+
+        <label class="lm-field">
+          <span class="lm-field__label">Voice match</span>
+          <input class="lm-input lm-input--num" type="number" step="0.01" [formField]="f.speaker_similarity_threshold" />
+          <small class="lm-field__hint">0 to 1. Higher means fewer wrong names.</small>
+        </label>
+      </section>
+
+      <section class="group" id="processing" [hidden]="section() !== 'processing'">
+        <h2>Processing</h2>
+        <p class="group__intro">After a meeting, the app turns speech into text and writes the summary. Here you choose when it does that and how hard it works.</p>
+
+        <div class="lm-choices" role="radiogroup" aria-labelledby="when-label">
+          <p class="lm-choices__legend" id="when-label">When to process</p>
+          <label class="lm-choice">
+            <input type="radio" value="when-not-recording" [formField]="f.process_when" />
+            <span class="lm-choice__text">
+              <span class="lm-choice__title">After the meeting, when no meeting records <em class="lm-choice__tag">Recommended</em></span>
+              <small class="lm-choice__help">With meetings one after the other, the processing waits until the last one stops. A recording that starts pauses the processing. Your calls stay smooth.</small>
+            </span>
+          </label>
+          <label class="lm-choice">
+            <input type="radio" value="right-away" [formField]="f.process_when" />
+            <span class="lm-choice__text">
+              <span class="lm-choice__title">Right after each meeting</span>
+              <small class="lm-choice__help">The summary is ready sooner. The processing can run during your next call.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="lm-choices" role="radiogroup" aria-labelledby="speed-label">
+          <p class="lm-choices__legend" id="speed-label">Processing speed</p>
+          <label class="lm-choice">
+            <input type="radio" value="normal" [formField]="f.processing_speed" />
+            <span class="lm-choice__text">
+              <span class="lm-choice__title">Normal</span>
+              <small class="lm-choice__help">As fast as possible. Uses all performance cores and keeps the summary model in memory for 5 minutes.</small>
+            </span>
+          </label>
+          <label class="lm-choice">
+            <input type="radio" value="gentle" [formField]="f.processing_speed" />
+            <span class="lm-choice__text">
+              <span class="lm-choice__title">Gentle</span>
+              <small class="lm-choice__help">Slower, but the Mac stays cool and quiet. Uses the efficiency cores, fewer threads and less memory, and frees the summary model right after use.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="group" id="audio" [hidden]="section() !== 'audio'">
+        <h2>Audio files</h2>
+        <label class="lm-field">
+          <span class="lm-field__label">Audio location</span>
+          <select class="lm-input" [formField]="f.audio_location">
+            <option value="outside">Outside the vault (~/LocalMinutes/audio)</option>
+            <option value="vault">Inside the vault (_audio folder)</option>
+          </select>
+        </label>
+        <label class="switch">
+          <input type="checkbox" role="switch" [formField]="f.compress_audio" />
+          <span class="switch__text">
+            <span>Compress audio after processing</span>
+            <small>AAC files use about 10% of the space of WAV files.</small>
+          </span>
+        </label>
+        <label class="lm-field field--short">
+          <span class="lm-field__label">Delete audio after</span>
+          <span class="unit">
+            <input class="lm-input lm-input--num" type="number" [formField]="f.audio_retention_days" />
+            <span>days (0 keeps the audio). The notes stay.</span>
+          </span>
+        </label>
+        @if (status(); as st) {
+          <p class="lm-field__hint">Data folder: <code>{{ st.data_root }}</code></p>
+        }
+      </section>
+
+      <section class="group" id="index" [hidden]="section() !== 'index'">
+        <h2>Search index</h2>
+        <p class="group__intro">The index is a copy of the vault for search. Rebuild it when results look wrong.</p>
+        <div class="models__actions">
+          <button type="button" class="lm-btn" [disabled]="indexBusy()" (click)="rebuildIndex()">
+            {{ indexBusy() ? 'Rebuilding…' : 'Rebuild index' }}
+          </button>
+          @if (indexMessage(); as im) {
+            <small role="status">{{ im }}</small>
+          }
+        </div>
+      </section>
+    </div>
+    </fieldset>
+    <!-- Directly below the fields. In a long group, it stays at the bottom of the window. -->
+    <div class="savebar" role="region" aria-label="Save settings" [class.savebar--dirty]="dirty()" [class.savebar--error]="message()?.kind === 'error'"
+      [hidden]="!showSave()">
+      <button type="submit" class="lm-btn lm-btn--main" [disabled]="saving() || !dirty()">
+        {{ saving() ? 'Saving…' : 'Save settings' }}
+      </button>
+      @if (dirty()) {
+        <button type="button" class="lm-btn lm-btn--quiet" [disabled]="saving()" (click)="discard()">Undo changes</button>
+      }
+      <p class="savebar__text" role="status" aria-live="polite">
+        @if (message(); as m) {
+          {{ m.text }}
+        } @else if (dirty()) {
+          <span class="savebar__dot" aria-hidden="true"></span>You changed some settings. They are not saved.
+        }
+      </p>
+    </div>
+  </form>
+</div>

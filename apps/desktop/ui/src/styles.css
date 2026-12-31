@@ -1,0 +1,743 @@
+/* LocalMinutes design tokens
+   Put this file at the top of src/styles.css (Angular).
+   Light is the default. Dark follows the macOS setting (prefers-color-scheme).
+   To force a theme, set data-theme="light" or data-theme="dark" on <html>
+   (Settings > Appearance does this, see app/core/theme.ts). */
+
+:root {
+  /* The page backgrounds of the two themes, for the theme swatches in Settings. */
+  --lm-swatch-light: #FFFFFF;
+  --lm-swatch-dark: #19191C;
+  color-scheme: light dark;
+
+  /* Font stacks: system fonts only. No CDN. */
+  --lm-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --lm-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale: size / line height / weight */
+  --lm-text-display: 650 26px/32px var(--lm-font);   /* Page title: "Sprint review" */
+  --lm-text-title: 650 20px/26px var(--lm-font);     /* Section title: "Summary", "Meetings" */
+  --lm-text-heading: 600 15px/20px var(--lm-font);   /* Card title: "7 voices have no name" */
+  --lm-text-reading: 400 15px/24px var(--lm-font);   /* Summary and transcript text */
+  --lm-text-body: 400 13px/18px var(--lm-font);      /* UI text, lists, buttons */
+  --lm-text-small: 400 12px/16px var(--lm-font);     /* Meta and help text */
+  --lm-text-label: 600 11px/14px var(--lm-font);     /* Group labels, sentence case */
+  --lm-text-time: 600 12px/16px var(--lm-font-mono); /* 02:14 (use with tabular-nums) */
+
+  /* Spacing: 4 px base */
+  --lm-space-1: 4px;
+  --lm-space-2: 8px;
+  --lm-space-3: 12px;
+  --lm-space-4: 16px;
+  --lm-space-5: 20px;
+  --lm-space-6: 24px;
+  --lm-space-8: 32px;
+  --lm-space-10: 40px;
+  --lm-space-12: 48px;
+  --lm-space-16: 64px;
+
+  /* Radius */
+  --lm-radius-xs: 4px;   /* Chips, source links */
+  --lm-radius-sm: 6px;   /* Buttons, fields, rows */
+  --lm-radius-md: 8px;   /* Cards, radio choices */
+  --lm-radius-lg: 12px;  /* Windows, consent window */
+  --lm-radius-pill: 999px;
+
+  /* Sizes */
+  --lm-sidebar-width: 216px;
+  --lm-rail-width: 64px;       /* Sidebar below 1100 px window width */
+  --lm-top-height: 52px;       /* Header of each page */
+  --lm-list-width: 296px;      /* 240px below 1100 px */
+  --lm-reading-max: 720px;
+  --lm-player-height: 64px;
+  --lm-control-height: 30px;   /* 28px in dense toolbars */
+  --lm-jumpbar-height: 40px;
+
+  /* Focus and motion */
+  --lm-focus-width: 2px;
+  --lm-focus-offset: 2px;
+  --lm-duration-fast: 120ms;
+  --lm-duration: 200ms;
+  --lm-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Elevation: only for real windows and menus */
+  --lm-shadow-window: 0 16px 40px rgba(0, 0, 0, 0.22);
+  --lm-shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.16);
+
+  /* Colors: light */
+  --lm-bg: #FFFFFF;            /* Meeting view, main content */
+  --lm-bg-subtle: #F7F7F9;     /* Meeting list pane */
+  --lm-sidebar: #EFEFF2;       /* Sidebar */
+  --lm-raised: #F3F3F6;        /* Cards, hover rows, audio player */
+  --lm-border: #E3E3E8;        /* Dividers, card borders */
+  --lm-border-strong: #C8C8D0; /* Secondary button border */
+  --lm-control: #868691;       /* Field, check box, radio border (3:1) */
+  --lm-text: #1B1B1F;          /* Main text */
+  --lm-text-2: #4A4A54;        /* Secondary text */
+  --lm-text-3: #676773;        /* Meta, placeholders (4.5:1 on sidebar) */
+  --lm-accent: #4740D4;        /* Main button, focus ring, progress */
+  --lm-accent-hover: #3A33B8;  /* Main button hover and active */
+  --lm-accent-text: #3F38C7;   /* Links, time links, active nav */
+  --lm-accent-soft: #ECEBFC;   /* Selected row, playing line */
+  --lm-on-accent: #FFFFFF;     /* Text on accent and on rec */
+  --lm-rec: #C4262E;           /* Recording dot, stop button, delete confirm */
+  --lm-rec-text: #B3212A;      /* Recording status text, delete text button */
+  --lm-rec-soft: #FCEBEC;      /* Recording area ground */
+  --lm-warn-text: #8A5300;     /* Summary pending, errors, folder missing */
+  --lm-warn-soft: #FFF4DE;     /* Warning ground */
+  --lm-ok: #1E7A3D;            /* "On this Mac only", "Copied ✓" */
+  --lm-mark: #FFEB99;          /* Search match mark */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lm-bg: #19191C;
+    --lm-bg-subtle: #1F1F23;
+    --lm-sidebar: #242428;
+    --lm-raised: #26262B;
+    --lm-border: #303036;
+    --lm-border-strong: #4A4A53;
+    --lm-control: #75757F;
+    --lm-text: #ECECF0;
+    --lm-text-2: #B9B9C3;
+    --lm-text-3: #9A9AA5;
+    --lm-accent: #6560EC;
+    --lm-accent-hover: #5650E4;
+    --lm-accent-text: #A9A6FF;
+    --lm-accent-soft: #2C2A52;
+    --lm-on-accent: #FFFFFF;
+    --lm-rec: #CC3E43;
+    --lm-rec-text: #FF7B74;
+    --lm-rec-soft: #3A1F21;
+    --lm-warn-text: #F2B661;
+    --lm-warn-soft: #352A17;
+    --lm-ok: #5CC47E;
+    --lm-mark: #5C4B00;
+    --lm-shadow-window: 0 16px 40px rgba(0, 0, 0, 0.5);
+    --lm-shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --lm-bg: #19191C;
+  --lm-bg-subtle: #1F1F23;
+  --lm-sidebar: #242428;
+  --lm-raised: #26262B;
+  --lm-border: #303036;
+  --lm-border-strong: #4A4A53;
+  --lm-control: #75757F;
+  --lm-text: #ECECF0;
+  --lm-text-2: #B9B9C3;
+  --lm-text-3: #9A9AA5;
+  --lm-accent: #6560EC;
+  --lm-accent-hover: #5650E4;
+  --lm-accent-text: #A9A6FF;
+  --lm-accent-soft: #2C2A52;
+  --lm-on-accent: #FFFFFF;
+  --lm-rec: #CC3E43;
+  --lm-rec-text: #FF7B74;
+  --lm-rec-soft: #3A1F21;
+  --lm-warn-text: #F2B661;
+  --lm-warn-soft: #352A17;
+  --lm-ok: #5CC47E;
+  --lm-mark: #5C4B00;
+  --lm-shadow-window: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --lm-shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* Base */
+html, body {
+  margin: 0;
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font: var(--lm-text-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.lm-mono, time { font-family: var(--lm-font-mono); font-variant-numeric: tabular-nums; }
+
+a { color: var(--lm-accent-text); }
+a:hover { color: var(--lm-accent-hover); }
+
+:focus-visible {
+  outline: var(--lm-focus-width) solid var(--lm-accent);
+  outline-offset: var(--lm-focus-offset);
+}
+
+/* List rows and transcript lines: ring inside, so the row does not move */
+.lm-row:focus-visible { outline-offset: calc(var(--lm-focus-width) * -1); }
+
+mark { background: var(--lm-mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+@keyframes lm-pulse { 50% { opacity: 0.3; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ================================================================
+   Shared components. Use only the tokens above (var(--lm-...)).
+   ================================================================ */
+
+html, body { height: 100%; }
+
+h1, h2, h3, h4, p { margin: 0; }
+
+code {
+  font-family: var(--lm-font-mono);
+  font-size: 0.92em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- type */
+
+.lm-display { font: var(--lm-text-display); }
+.lm-title { font: var(--lm-text-title); }
+.lm-heading { font: var(--lm-text-heading); }
+.lm-reading { font: var(--lm-text-reading); }
+.lm-small { font: var(--lm-text-small); color: var(--lm-text-2); }
+.lm-label { font: var(--lm-text-label); color: var(--lm-text-3); letter-spacing: 0.02em; }
+.lm-time {
+  font: var(--lm-text-time);
+  font-variant-numeric: tabular-nums;
+  color: var(--lm-accent-text);
+}
+.lm-muted { color: var(--lm-text-2); }
+.lm-faint { color: var(--lm-text-3); }
+
+/* ---------------------------------------------------------------- buttons */
+
+.lm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--lm-control-height);
+  padding: 0 14px;
+  border: 1px solid var(--lm-border-strong);
+  border-radius: var(--lm-radius-sm);
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font: var(--lm-text-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--lm-duration-fast) var(--lm-ease);
+}
+
+.lm-btn svg { flex: none; }
+.lm-btn:hover:not(:disabled) { background: var(--lm-raised); }
+.lm-btn:active:not(:disabled) { background: var(--lm-border); }
+.lm-btn:disabled { opacity: 0.4; cursor: default; }
+
+.lm-btn--main {
+  border-color: transparent;
+  background: var(--lm-accent);
+  color: var(--lm-on-accent);
+  font-weight: 600;
+}
+.lm-btn--main:hover:not(:disabled) { background: var(--lm-accent-hover); }
+.lm-btn--main:active:not(:disabled) { background: var(--lm-accent-hover); box-shadow: inset 0 0 0 40px rgb(0 0 0 / 0.12); }
+
+.lm-btn--delete {
+  border-color: transparent;
+  background: transparent;
+  color: var(--lm-rec-text);
+}
+.lm-btn--delete:hover:not(:disabled) { background: var(--lm-rec-soft); }
+.lm-btn--delete:active:not(:disabled) { background: var(--lm-rec-soft); box-shadow: inset 0 0 0 40px rgb(0 0 0 / 0.12); }
+
+/* The red button inside a delete confirm step, and "Stop recording". */
+.lm-btn--rec {
+  border-color: transparent;
+  background: var(--lm-rec);
+  color: var(--lm-on-accent);
+  font-weight: 600;
+}
+.lm-btn--rec:hover:not(:disabled) { background: var(--lm-rec); box-shadow: inset 0 0 0 40px rgb(0 0 0 / 0.1); }
+
+.lm-btn--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--lm-text-2);
+}
+.lm-btn--quiet:hover:not(:disabled) { background: var(--lm-raised); color: var(--lm-text); }
+
+.lm-btn--copied,
+.lm-btn--copied:hover:not(:disabled) {
+  background: var(--lm-border);
+  color: var(--lm-ok);
+  font-weight: 600;
+}
+
+.lm-btn--sm { height: 28px; padding: 0 10px; }
+.lm-btn--icon { width: var(--lm-control-height); padding: 0; }
+
+/* A text link that looks like a link but is a button. */
+.lm-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lm-accent-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lm-link:hover { color: var(--lm-accent-hover); text-decoration: underline; }
+
+/* A time that plays from that point: 02:14 */
+.lm-timelink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lm-accent-text);
+  font: var(--lm-text-time);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lm-timelink:hover { color: var(--lm-accent-hover); text-decoration: underline; }
+
+/* Two or three choices in one control: Open / All. */
+.lm-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--lm-border);
+  border-radius: 7px;
+  background: var(--lm-raised);
+}
+.lm-segmented button {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--lm-text-2);
+  font: var(--lm-text-small);
+  cursor: pointer;
+}
+.lm-segmented button[aria-pressed='true'] {
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--lm-border);
+}
+
+/* ---------------------------------------------------------------- fields */
+
+.lm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lm-field__label {
+  font: var(--lm-text-small);
+  font-weight: 600;
+  color: var(--lm-text-2);
+}
+
+.lm-field__hint {
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+.lm-field__error {
+  font: var(--lm-text-small);
+  color: var(--lm-warn-text);
+}
+
+.lm-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--lm-control-height);
+  padding: 0 10px;
+  border: 1px solid var(--lm-control);
+  border-radius: var(--lm-radius-sm);
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font: var(--lm-text-body);
+  outline: none;
+  transition: border-color var(--lm-duration-fast) var(--lm-ease), box-shadow var(--lm-duration-fast) var(--lm-ease);
+}
+.lm-input::placeholder { color: var(--lm-text-3); }
+.lm-input:hover:not(:disabled):not(:focus) { border-color: var(--lm-text-3); }
+.lm-input:focus { border-color: var(--lm-accent); box-shadow: 0 0 0 3px var(--lm-accent-soft); }
+.lm-input:disabled { border-color: var(--lm-border); background: var(--lm-raised); opacity: 0.6; }
+.lm-input:invalid,
+.lm-input[aria-invalid='true'],
+.lm-input.ng-invalid.ng-touched { border: 1.5px solid var(--lm-warn-text); }
+select.lm-input { padding-right: 6px; }
+textarea.lm-input { height: auto; min-height: 72px; padding: 8px 10px; resize: vertical; }
+.lm-input--mono { font-family: var(--lm-font-mono); font-size: 12px; }
+
+/* A search field with an icon: <label class="lm-search"><svg/><input/></label> */
+.lm-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--lm-control);
+  border-radius: var(--lm-radius-sm);
+  background: var(--lm-bg);
+  color: var(--lm-text-3);
+}
+/* The same focus ring as all other controls (3:1), on the frame around the input. */
+.lm-search:focus-within { border-color: var(--lm-accent); }
+.lm-search:has(input:focus-visible) { outline: var(--lm-focus-width) solid var(--lm-accent); outline-offset: var(--lm-focus-offset); }
+.lm-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--lm-text);
+  font: var(--lm-text-body);
+}
+.lm-search input::placeholder { color: var(--lm-text-3); }
+.lm-search input::-webkit-search-cancel-button { display: none; }
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--lm-accent);
+}
+
+/* ---------------------------------------------------------------- radio choice (card) */
+
+.lm-choices {
+  /* Use a div with role="radiogroup": WebKit adds empty space below a flex fieldset with a legend. */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.lm-choices__legend {
+  margin: 0;
+  font: var(--lm-text-small);
+  font-weight: 600;
+  color: var(--lm-text-2);
+}
+
+.lm-choice {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--lm-border-strong);
+  border-radius: var(--lm-radius-md);
+  background: var(--lm-bg);
+  cursor: pointer;
+  transition: background-color var(--lm-duration-fast) var(--lm-ease), border-color var(--lm-duration-fast) var(--lm-ease);
+}
+.lm-choice:hover { border-color: var(--lm-text-3); background: var(--lm-raised); }
+.lm-choice:has(input:checked) { border: 1.5px solid var(--lm-accent); padding: 9.5px 11.5px; background: var(--lm-bg); }
+.lm-choice:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--lm-bg), 0 0 0 4px var(--lm-accent); }
+.lm-choice:has(input:disabled) { opacity: 0.45; cursor: default; }
+.lm-choice input { margin-top: 1px; }
+.lm-choice input:focus-visible { outline: none; }
+.lm-choice__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lm-choice__title { font: var(--lm-text-body); font-weight: 600; color: var(--lm-text); }
+.lm-choice__help { font: var(--lm-text-small); color: var(--lm-text-2); }
+.lm-choice__tag {
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: var(--lm-radius-pill);
+  background: var(--lm-accent-soft);
+  color: var(--lm-accent-text);
+  font: var(--lm-text-label);
+}
+
+/* ---------------------------------------------------------------- list rows */
+
+.lm-row {
+  display: flex;
+  flex-direction: column;
+  /* WebKit (the app window) makes the content of a button as wide as its text
+     without this, and then a long title has no "…". */
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--lm-radius-sm);
+  background: transparent;
+  color: var(--lm-text);
+  font: var(--lm-text-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lm-row:hover { background: var(--lm-raised); }
+.lm-row[aria-current='true'],
+.lm-row[aria-current='page'],
+.lm-row.is-selected { background: var(--lm-accent-soft); }
+.lm-row__title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lm-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  /* A long status goes to its own line in a narrow list. */
+  gap: 2px 8px;
+  font: var(--lm-text-small);
+  color: var(--lm-text-2);
+}
+
+/* Status pills: Processed, Processing 62 %, Summary pending, Recording. */
+.lm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border-radius: var(--lm-radius-pill);
+  font: var(--lm-text-label);
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--lm-text-3);
+}
+.lm-pill--processing { background: var(--lm-accent-soft); color: var(--lm-accent-text); }
+.lm-pill--pending { background: var(--lm-warn-soft); color: var(--lm-warn-text); }
+.lm-pill--recording { background: var(--lm-rec-soft); color: var(--lm-rec-text); }
+
+/* Name chips: speakers, known people. */
+.lm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--lm-border);
+  border-radius: var(--lm-radius-pill);
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font: var(--lm-text-small);
+}
+button.lm-chip { border-color: var(--lm-border-strong); cursor: pointer; }
+button.lm-chip:hover { background: var(--lm-raised); }
+.lm-chip--unknown {
+  border: 1px dashed var(--lm-warn-text);
+  background: var(--lm-warn-soft);
+  color: var(--lm-warn-text);
+}
+
+/* ---------------------------------------------------------------- cards, alerts, pop-overs */
+
+.lm-card {
+  padding: var(--lm-space-4);
+  border: 1px solid var(--lm-border);
+  border-radius: var(--lm-radius-md);
+  background: var(--lm-raised);
+}
+
+.lm-alert {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--lm-radius-md);
+  background: var(--lm-warn-soft);
+  color: var(--lm-warn-text);
+  font: var(--lm-text-body);
+}
+.lm-alert svg { flex: none; margin-top: 1px; }
+
+.lm-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--lm-border);
+  border-radius: var(--lm-radius-md);
+  background: var(--lm-raised);
+  color: var(--lm-text);
+  font: var(--lm-text-body);
+}
+.lm-note--ok { color: var(--lm-ok); }
+
+.lm-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 380px;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid var(--lm-border-strong);
+  border-radius: 10px;
+  background: var(--lm-bg);
+  box-shadow: var(--lm-shadow-popover);
+}
+.lm-popover__title { font: var(--lm-text-body); font-weight: 600; }
+.lm-popover__text { font: var(--lm-text-small); color: var(--lm-text-2); }
+.lm-popover__actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.lm-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--lm-border);
+  overflow: hidden;
+}
+.lm-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--lm-accent);
+  transition: width var(--lm-duration) var(--lm-ease);
+}
+
+/* ---------------------------------------------------------------- pages of the main window */
+
+/* The header of each page: the title, one short sentence, and the page buttons. Drag it to move the window. */
+.ui-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--lm-top-height);
+  flex: none;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--lm-border);
+  background: var(--lm-bg);
+}
+.ui-top h1 { flex: none; font: var(--lm-text-title); }
+.ui-top p {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-top: 2px;
+  color: var(--lm-text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A button that shows only for the row in use: under the pointer, or with the keyboard focus. */
+.row-edit { opacity: 0; }
+:is(li, tr):hover .row-edit,
+:is(li, tr):focus-within .row-edit { opacity: 1; }
+@media (hover: none) { .row-edit { opacity: 1; } }
+
+.ui-page {
+  height: calc(100vh - var(--lm-top-height));
+  overflow-y: auto;
+  padding: 16px 28px var(--lm-space-8);
+  background: var(--lm-bg);
+}
+
+/* Groups side by side: two or more columns in a wide window, one in a narrow window. */
+.ui-columns {
+  columns: 540px;
+  column-gap: var(--lm-space-4);
+}
+
+/* inline-block: in WebKit, the margin of a block goes on at the top of the next column. */
+.ui-columns > * {
+  display: inline-block;
+  width: 100%;
+  margin-bottom: var(--lm-space-4);
+  vertical-align: top;
+}
+
+/* One group uses the full width. */
+.ui-columns:has(> :only-child) {
+  columns: auto;
+}
+
+/* Older class names of the pages: the same look as .lm-btn and .lm-input. */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--lm-control-height);
+  padding: 0 14px;
+  border: 1px solid var(--lm-border-strong);
+  border-radius: var(--lm-radius-sm);
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font: var(--lm-text-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-btn:hover:not(:disabled) { background: var(--lm-raised); }
+.ui-btn:disabled { opacity: 0.4; cursor: default; }
+.ui-btn--main { border-color: transparent; background: var(--lm-accent); color: var(--lm-on-accent); font-weight: 600; }
+.ui-btn--main:hover:not(:disabled) { background: var(--lm-accent-hover); }
+.ui-btn--quiet { border-color: transparent; background: transparent; color: var(--lm-text-2); }
+.ui-btn--quiet:hover:not(:disabled) { background: var(--lm-raised); color: var(--lm-text); }
+
+/* The bin button beside "Edit" in a row, and the text that takes the place of a deleted row. */
+.row-delete { width: 28px; height: 28px; padding: 0; vertical-align: top; }
+.row-delete:hover:not(:disabled) { background: var(--lm-rec-soft); color: var(--lm-rec-text); }
+.row-deleted { flex: 1; min-width: 0; font: var(--lm-text-small); line-height: 20px; color: var(--lm-text-2); overflow-wrap: anywhere; }
+
+.ui-input {
+  height: var(--lm-control-height);
+  padding: 0 10px;
+  border: 1px solid var(--lm-control);
+  border-radius: var(--lm-radius-sm);
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font: var(--lm-text-body);
+  outline: none;
+}
+.ui-input::placeholder { color: var(--lm-text-3); }
+.ui-input:focus { border-color: var(--lm-accent); box-shadow: 0 0 0 3px var(--lm-accent-soft); }
+textarea.ui-input { height: auto; padding: 8px 10px; }
+
+.ui-muted { color: var(--lm-text-2); }
+.ui-problem { color: var(--lm-warn-text); }
+
+.ui-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--lm-border);
+  border-radius: 7px;
+  background: var(--lm-raised);
+}
+.ui-segmented button {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--lm-text-2);
+  font: var(--lm-text-small);
+  cursor: pointer;
+}
+.ui-segmented button[aria-pressed='true'] {
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--lm-border);
+}

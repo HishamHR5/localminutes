@@ -1,0 +1,24 @@
+[package]
+name = "lm-capture"
+description = "Audio capture: app audio (process tap / loopback) and microphone, written as chunked WAV"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+lm-core.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+cpal.workspace = true
+rubato.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc.workspace = true

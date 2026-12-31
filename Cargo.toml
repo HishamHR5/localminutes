@@ -1,0 +1,77 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core",
+    "crates/detect",
+    "crates/capture",
+    "crates/asr",
+    "crates/diarize",
+    "crates/llm",
+    "crates/vault",
+    "crates/watcher",
+    "crates/index",
+    "crates/pipeline",
+    "crates/cli",
+    "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-only"
+publish = false
+
+# All versions are pinned exactly (constraint 9). Update them on purpose only.
+[workspace.dependencies]
+lm-core = { path = "crates/core" }
+lm-detect = { path = "crates/detect" }
+lm-capture = { path = "crates/capture" }
+lm-asr = { path = "crates/asr" }
+lm-diarize = { path = "crates/diarize" }
+lm-llm = { path = "crates/llm" }
+lm-vault = { path = "crates/vault" }
+lm-watcher = { path = "crates/watcher" }
+lm-index = { path = "crates/index" }
+lm-pipeline = { path = "crates/pipeline" }
+
+anyhow = "=1.0.105"
+thiserror = "=2.0.21"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+toml = "=1.2.3"
+clap = { version = "=4.6.10", features = ["derive"] }
+tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tracing = "=0.1.45"
+tracing-subscriber = { version = "=0.3.24", features = ["env-filter", "fmt"] }
+tracing-appender = "=0.2.6"
+uuid = { version = "=1.29.3", features = ["v4", "serde"] }
+chrono = { version = "=0.4.46", default-features = false, features = ["clock", "std", "serde"] }
+url = "=2.5.9"
+dirs = "=7.0.0"
+ts-rs = "=12.0.1"
+tempfile = "=3.27.0"
+cpal = "=0.18.2"
+rubato = "=5.1.1"
+ctrlc = "=3.5.4"
+libc = "=0.2.191"
+sherpa-onnx = "=2.0.4"
+speakrs = { version = "=0.8.1", default-features = false, features = ["coreml"] }
+sha2 = "=0.11.3"
+ureq = { version = "=3.6.0", default-features = false, features = ["json"] }
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+sqlite-vec = "=0.1.9"
+notify = "=9.0.0"
+notify-debouncer-full = "=0.8.0"
+serde_yaml_ng = "=0.10.0"
+
+tauri = "=2.13.1"
+tauri-build = "=2.8.1"
+tauri-plugin-opener = "=2.7.3"
+tauri-plugin-notification = "=2.8.1"
+tauri-plugin-deep-link = "=2.6.3"
+tauri-plugin-single-instance = "=2.5.5"
+
+[profile.dev.package."*"]
+# Speech models run very slowly without optimization, also in debug builds.
+opt-level = 2

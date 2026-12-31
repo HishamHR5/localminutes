@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions of the app windows. App commands are allowed by default; only core permissions are listed here. The notification plugin is used from Rust only.",
+  "windows": [
+    "settings",
+    "consent",
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-set-theme",
+    "core:webview:allow-set-webview-zoom"
+  ]
+}
